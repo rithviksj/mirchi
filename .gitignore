@@ -1,0 +1,14 @@
+# Compiled binary & Python caches
+mirchi-bar
+MirchiBar.app/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+
+# Never commit secrets or local runtime state
+*.env
+.env*
+*.sqlite*
+*.db*
+*.log

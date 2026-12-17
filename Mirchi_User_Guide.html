@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mirchi 🌶️ · User Guide, Triage Architecture &amp; 60-Second Setup</title>
+  <style>
+    :root {
+      --bg: #f4f4ef;
+      --surface: #fafaf6;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --ink2: #334155;
+      --muted: #64748b;
+      --line: #dfe2d8;
+      --crimson: #be123c;
+      --crimson-soft: rgba(190, 18, 60, 0.08);
+      --slack: #7c3aed;
+      --email: #0284c7;
+      --red: #e11d48;
+      --yellow: #d97706;
+      --green: #059669;
+      --blue: #2563eb;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.06);
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'IBM Plex Sans', 'Segoe UI', sans-serif;
+      --font-serif: Charter, 'Iowan Old Style', Georgia, serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.5;
+    }
+
+    /* Sticky Top Toolbar (Hidden on Print/PDF) */
+    .guide-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 16px;
+      color: var(--ink);
+    }
+
+    .trust-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(5, 150, 105, 0.10);
+      color: var(--green);
+      border: 1px solid rgba(5, 150, 105, 0.28);
+    }
+
+    .top-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { border-color: var(--crimson); color: var(--crimson); }
+    .btn-primary {
+      background: var(--crimson);
+      border-color: var(--crimson);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #9f1239; border-color: #9f1239; color: #ffffff; }
+
+    /* Pamphlet Pages */
+    .pamphlet-wrap {
+      max-width: 1060px;
+      margin: 22px auto 56px;
+      padding: 0 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 26px;
+    }
+
+    .page-sheet {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 30px 34px;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .page-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--crimson);
+      margin-bottom: 8px;
+    }
+
+    h1.title {
+      font-family: var(--font-serif);
+      font-size: 29px;
+      line-height: 1.18;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    h2.sec-title {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      line-height: 1.2;
+      margin: 0 0 6px;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+    }
+
+    .lead {
+      font-size: 13.8px;
+      color: var(--ink2);
+      margin: 0 0 14px;
+      max-width: 960px;
+    }
+
+    /* Efficiency KPI Strip */
+    .value-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 860px) { .value-strip { grid-template-columns: repeat(2, 1fr); } }
+
+    .val-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .val-head {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--crimson);
+    }
+    .val-desc {
+      font-size: 11.7px;
+      color: var(--ink2);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    /* Color Legend Grid */
+    .spectrum-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    @media (max-width: 860px) { .spectrum-grid { grid-template-columns: 1fr 1fr; } }
+
+    .spec-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-top: 3.5px solid var(--red);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .spec-card.c-yel { border-top-color: var(--yellow); }
+    .spec-card.c-grn { border-top-color: var(--green); }
+    .spec-card.c-blu { border-top-color: var(--blue); }
+
+    .spec-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .spec-body {
+      font-size: 11.6px;
+      color: var(--ink2);
+      margin-top: 4px;
+      line-height: 1.42;
+    }
+
+    /* Audit / Efficiency Callout Banner */
+    .audit-banner {
+      background: linear-gradient(90deg, rgba(190, 18, 60, 0.05), rgba(2, 132, 199, 0.05));
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--crimson);
+      border-radius: 10px;
+      padding: 10px 13px;
+      margin-top: 12px;
+      font-size: 11.7px;
+      color: var(--ink2);
+      line-height: 1.45;
+    }
+    .audit-banner b { color: var(--ink); }
+
+    .audit-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 8px;
+    }
+    @media (max-width: 860px) { .audit-grid { grid-template-columns: 1fr 1fr; } }
+
+    .audit-cell {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.2px;
+      line-height: 1.38;
+    }
+    .audit-cell .k {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--crimson);
+      margin-bottom: 2px;
+    }
+
+    /* Before vs After Comparison Strip */
+    .delta-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0 12px;
+      font-size: 11.5px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .delta-table th {
+      background: var(--surface);
+      text-align: left;
+      padding: 7px 10px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+      border-bottom: 1px solid var(--line);
+    }
+    .delta-table td {
+      padding: 6.5px 10px;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink2);
+      vertical-align: top;
+    }
+    .delta-table tr:last-child td { border-bottom: none; }
+
+    /* Screenshot Showcase Frame */
+    .shot-frame {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--surface);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+      cursor: zoom-in;
+    }
+    .shot-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+    .shot-cap {
+      padding: 8px 13px;
+      font-size: 11.6px;
+      color: var(--ink2);
+      border-top: 1px solid var(--line);
+      background: #ffffff;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      margin-top: 12px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+
+    .three-col {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 860px) { .three-col { grid-template-columns: 1fr; } }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 12px 14px;
+    }
+    .info-card h4 {
+      margin: 0 0 4px;
+      font-size: 13.2px;
+      color: var(--ink);
+    }
+    .info-card p, .info-card ul, .info-card ol {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink2);
+      line-height: 1.48;
+    }
+    .info-card ul, .info-card ol { padding-left: 17px; }
+
+    /* Pipeline Flow */
+    .workflow-pipe {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin: 12px 0;
+    }
+    @media (max-width: 860px) { .workflow-pipe { grid-template-columns: 1fr; } }
+
+    .pipe-step {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--crimson);
+      border-radius: 9px;
+      padding: 9px 11px;
+    }
+    .pipe-num {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--crimson);
+      text-transform: uppercase;
+    }
+    .pipe-ttl {
+      font-weight: 700;
+      font-size: 12.3px;
+      margin: 2px 0 3px;
+    }
+    .pipe-txt {
+      font-size: 11.2px;
+      color: var(--ink2);
+      line-height: 1.38;
+    }
+
+    /* Q&A Grid */
+    .qa-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+      margin-top: 10px;
+    }
+    @media (max-width: 860px) { .qa-grid { grid-template-columns: 1fr; } }
+
+    .qa-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 3.5px solid var(--crimson);
+      border-radius: 10px;
+      padding: 10px 13px;
+    }
+    .qa-card.is-blue { border-left-color: var(--email); }
+    .qa-card.is-green { border-left-color: var(--green); }
+    .qa-card.is-violet { border-left-color: var(--slack); }
+    .qa-card.is-slate { border-left-color: #334155; }
+
+    .qa-q {
+      font-weight: 800;
+      font-size: 12.4px;
+      color: var(--ink);
+      margin: 0 0 4px;
+      line-height: 1.35;
+    }
+    .qa-a {
+      font-size: 11.5px;
+      color: var(--ink2);
+      margin: 0;
+      line-height: 1.45;
+    }
+    .qa-a ul {
+      margin: 4px 0 0;
+      padding-left: 16px;
+    }
+
+    .code-block {
+      position: relative;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 9px 68px 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.2px;
+      color: #0f172a;
+      line-height: 1.5;
+      margin-top: 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 2px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--crimson); color: var(--crimson); }
+
+    .manifest-pre {
+      position: relative;
+      background: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #1e293b;
+      border-radius: 9px;
+      padding: 9px 78px 9px 12px;
+      font-family: var(--font-mono);
+      font-size: 10.3px;
+      line-height: 1.38;
+      margin-top: 6px;
+      white-space: pre;
+      overflow-x: auto;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+    .manifest-pre .copy-btn {
+      background: #be123c;
+      border-color: #be123c;
+      color: #ffffff;
+    }
+    .manifest-pre .copy-btn:hover {
+      background: #9f1239;
+      border-color: #9f1239;
+      color: #ffffff;
+    }
+
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1.5px 5.5px;
+      border-radius: 4px;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+    }
+
+    .sheet-footer {
+      margin-top: 14px;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Lightbox */
+    .lb-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lb-backdrop.is-open { display: flex; }
+    .lb-backdrop img {
+      max-width: 95vw;
+      max-height: 90vh;
+      border-radius: 12px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      background: #ffffff;
+    }
+
+    @media print {
+      @page { size: letter portrait; margin: 0.28in; }
+      html, body { background: #ffffff !important; font-size: 11px; line-height: 1.38; }
+      .guide-topbar, .copy-btn, .lb-backdrop { display: none !important; }
+      .pamphlet-wrap { margin: 0 !important; padding: 0 !important; gap: 0 !important; max-width: 100% !important; }
+      .page-sheet {
+        box-shadow: none !important;
+        border: 1px solid #d1d5db !important;
+        border-radius: 10px !important;
+        padding: 12px 16px !important;
+        page-break-after: always;
+        break-after: page;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+      .page-sheet:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .shot-frame img {
+        max-height: 205px !important;
+        width: 100%;
+        object-fit: contain;
+        background: #fafaf6;
+      }
+      .two-col .shot-frame img {
+        max-height: 195px !important;
+      }
+      h1.title { font-size: 21.5px !important; margin-bottom: 4px !important; }
+      h2.sec-title { font-size: 19px !important; margin-bottom: 4px !important; }
+      .lead { font-size: 11.6px !important; margin-bottom: 8px !important; }
+      .value-strip, .spectrum-grid, .three-col, .two-col, .workflow-pipe, .qa-grid { margin-top: 6px !important; margin-bottom: 6px !important; gap: 7px !important; }
+      .val-box, .spec-card, .info-card, .pipe-step, .qa-card { padding: 7px 10px !important; }
+      .delta-table th, .delta-table td { padding: 5px 8px !important; font-size: 10.3px !important; }
+      .code-block { padding: 5px 10px !important; font-size: 9.8px !important; line-height: 1.32 !important; }
+      .manifest-pre { padding: 6px 10px !important; font-size: 8.9px !important; line-height: 1.24 !important; background: #f8fafc !important; color: #0f172a !important; border: 1px solid #cbd5e1 !important; }
+      .sheet-footer { margin-top: 8px !important; padding-top: 6px !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="guide-topbar">
+    <div class="brand">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M15.5 4.5C16.8 3 18.8 2.5 20.5 3" stroke="#16a34a" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M16.8 6.8C19.2 8.4 19.6 12.2 17.1 16.1C14.4 20.2 9.2 22.1 4.5 20.8C3.6 20.5 3.4 19.4 4.1 18.8C7.4 16.2 9.4 12.9 10.6 8.4C11.3 5.9 14.3 5.1 16.8 6.8Z" fill="#dc2626" stroke="#881337" stroke-width="1.3"/>
+      </svg>
+      <span>Mirchi 🌶️ · User Guide, Triage Architecture &amp; 60-Second Setup</span>
+      <span class="trust-pill">100% Local macOS · Zero Cloud LLM</span>
+    </div>
+    <div class="top-actions">
+      <a class="btn btn-primary" href="Mirchi_User_Guide.pdf" download>⬇ Download PDF Guide</a>
+      <button type="button" class="btn" onclick="window.print()">🖨 Print / Save PDF (⌘P)</button>
+      <a class="btn" href="/deck">🎬 Architecture Deck</a>
+    </div>
+  </header>
+
+  <main class="pamphlet-wrap">
+    <!-- ==================== PAGE 1: HIGH-VOLUME EFFICIENCY & SIGNAL SEPARATION ==================== -->
+    <section class="page-sheet">
+      <div class="page-kicker">
+        <span>Mirchi (मिर्ची) 🌶️ v10 · Local macOS Signal Triage</span>
+        <span>Page 1 of 5 · Signal-to-Noise Efficiency</span>
+      </div>
+      <h1 class="title">Compress 45 Minutes of Slack &amp; Email Scanning Into One 90-Second Pass.</h1>
+      <p class="lead">
+        Standard Slack "Unreads" and email inboxes treat every notification equally — burying time-sensitive sign-offs and incident blockers underneath automated broadcasts, passive <code>cc:</code> threads, and questions a teammate already resolved. Anyone on macOS can use <b>Mirchi</b>, with outsized time savings for leadership and cross-functional roles receiving <b>50–150+ pings per day</b> across DMs, group threads, war-rooms, and email.
+      </p>
+
+      <div class="value-strip">
+        <div class="val-box">
+          <div class="val-head">⏱ 45m &rarr; 90s Triage</div>
+          <div class="val-desc">Replaces channel-by-channel hunting with one ranked queue of items actually waiting on your input.</div>
+        </div>
+        <div class="val-box">
+          <div class="val-head">🧹 ~70% Noise Cleared</div>
+          <div class="val-desc">Already-answered threads (<code>GRN</code>) and mass broadcasts (<code>BLU</code>) separate automatically for 1-click batch clearance.</div>
+        </div>
+        <div class="val-box">
+          <div class="val-head">🎯 Zero Context Switching</div>
+          <div class="val-desc">Sweeps every 3h in the background, pauses during active Zoom/Mic calls, and surfaces everything from the macOS menu bar.</div>
+        </div>
+        <div class="val-box">
+          <div class="val-head">🔐 100% On-Device ($0)</div>
+          <div class="val-desc">Runs on <code>127.0.0.1:19477</code> with zero external LLMs, zero cloud DBs, and tokens stored in macOS Keychain.</div>
+        </div>
+      </div>
+
+      <div class="shot-frame" data-zoom="screenshots/v10-menubar-popover-radar.png">
+        <img src="screenshots/v10-menubar-popover-radar.png" alt="Mirchi macOS Menu-Bar Popover with Priority Heatmap, Bulk GRN/BLU Bar, and Awaiting Reply Timers" />
+        <div class="shot-cap">
+          <span><b>Menu-Bar Popover (<code>🌶️ 22</code>):</b> Notch-safe menu-bar icon, Slack + Email priority matrix, live <code>⏳ Awaiting reply</code> SLA timers, and inline reply composer.</span>
+          <span style="color:var(--muted);font-family:var(--font-mono);">Click to zoom</span>
+        </div>
+      </div>
+
+      <div class="spectrum-grid">
+        <div class="spec-card">
+          <div class="spec-tag" style="color:var(--red);">🟥 RED · Action Required</div>
+          <div class="spec-body">Direct <code>@you</code> / DM / <code>To:</code> ask or active multi-turn blocker waiting on your decision. White diamond (<code>◆</code>) marks executive / leadership senders.</div>
+        </div>
+        <div class="spec-card c-yel">
+          <div class="spec-tag" style="color:var(--yellow);">🟨 YEL · DRI Watch / ⏰ Due</div>
+          <div class="spec-body">A teammate is actively investigating within SLA, a watched escalation channel fired, or Mirchi detected an outbound follow-up commitment you made.</div>
+        </div>
+        <div class="spec-card c-grn">
+          <div class="spec-tag" style="color:var(--green);">🟩 GRN · Resolved (+1 ACK)</div>
+          <div class="spec-body">Someone on the thread already posted a substantive fix or answer — confirm with 1-click <code>👍 ACK</code> or clear in bulk.</div>
+        </div>
+        <div class="spec-card c-blu">
+          <div class="spec-tag" style="color:var(--blue);">🟦 BLU · Broadcast / CC FYI</div>
+          <div class="spec-body">Automated announcements, ServiceNow/Workday digests, and passive <code>cc:</code> readouts — isolated from <code>RED</code> and batch-clearable.</div>
+        </div>
+      </div>
+
+      <div class="audit-banner">
+        <div><b>⚖️ Architecture Snapshot — How Grading Works, Where It Runs &amp; What Credentials Are Used</b></div>
+        <div class="audit-grid">
+          <div class="audit-cell">
+            <div class="k">1 · Grading Engine</div>
+            <b>Deterministic 2-Seat Policy Engine</b> (<code>run_two_person_council</code>): <i>Seat 1 Advocate</i> (SLA &amp; blocker detection) vs. <i>Seat 2 Skeptic</i> (delegation, <code>✅</code>/8h DM closure &amp; broadcast filter).
+          </div>
+          <div class="audit-cell">
+            <div class="k">2 · Runtime Location</div>
+            <b>100% Local on macOS</b> (<code>127.0.0.1:19477</code> LaunchAgent + <code>~/.mirchi/radar.sqlite</code> WAL). Pure Swift + Python 3 stdlib; zero external servers.
+          </div>
+          <div class="audit-cell">
+            <div class="k">3 · LLM Usage</div>
+            <b>None ($0.00).</b> Zero calls to OpenAI, Anthropic, Gemini, Vertex AI, or AI gateways. Message text never leaves your laptop to any model endpoint.
+          </div>
+          <div class="audit-cell">
+            <div class="k">4 · Credentials</div>
+            <b>User-Owned &amp; Local Only:</b> Zero LLM API keys. Uses your Slack <code>xoxp-...</code> in <b>macOS Login Keychain</b> + optional local Gmail OAuth (<code>~/.gmail-mcp/</code>).
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <span>🌶️ Mirchi User Guide · <code>https://github.com/rithviksj/mirchi</code></span>
+        <span>Page 1 of 5 · 127.0.0.1 Loopback · Zero Cloud LLM</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: DAILY EXECUTION WORKFLOW & EFFICIENCY MECHANICS ==================== -->
+    <section class="page-sheet">
+      <div class="page-kicker">
+        <span>High-Throughput Triage Mechanics</span>
+        <span>Page 2 of 5 · Daily 90-Second Workflow + ☀ Smriti Scratchpad</span>
+      </div>
+      <h2 class="sec-title">Eliminate Redundant Thread Reading &amp; Dropped Follow-Ups</h2>
+      <p class="lead">
+        Most communication fatigue comes from opening the same 40 channels repeatedly to check if anything requires action. Mirchi pre-computes thread state locally and pairs the radar (left) with <b>☀ स्मृति / Smriti</b> (right) — a single-list action scratchpad with <code>P1/P2/P3</code> priorities, countdown timers, and an always-on-top macOS Sticky window (<code>📌</code>).
+      </p>
+
+      <table class="delta-table">
+        <thead>
+          <tr>
+            <th style="width:24%;">Bottleneck at Scale</th>
+            <th style="width:36%;">Without Mirchi (Manual Scanning)</th>
+            <th style="width:40%;">With Mirchi (Automated Local Triage)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Already-Handled Threads</b></td>
+            <td>Open thread, read 12 replies, realize a teammate already answered 2h ago.</td>
+            <td>Auto-graded <b><code>GRN</code></b> (or auto-closed on your <code>✅</code> reaction / 8h DM reply). Clear 20+ items in one batch click.</td>
+          </tr>
+          <tr>
+            <td><b>Leadership / Incident Asks</b></td>
+            <td>Hidden at the bottom of a scrolling sidebar next to automated bot chatter.</td>
+            <td>Pinned top-left as <b><code>RED ◆</code></b> in the <code>T1–T5</code> priority grid; menu-bar chili pulse scales with open <code>RED</code> count &amp; age.</td>
+          </tr>
+          <tr>
+            <td><b>Soft Follow-Up Promises</b></td>
+            <td><i>"I'll send the numbers tomorrow"</i> gets buried under 80 newer DMs.</td>
+            <td><b>Passive Commitment Radar (<code>⏰</code>)</b> catches outbound promises in DMs/email; press <span class="kbd">S</span> to pin straight into ☀ Smriti.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="workflow-pipe">
+        <div class="pipe-step">
+          <div class="pipe-num">1 · Auto-Sweep</div>
+          <div class="pipe-ttl">3h + On-Demand</div>
+          <div class="pipe-txt">Incremental watermark crawl across DMs, group chats, <code>ALL</code> @mentions &amp; Gmail in ~5–12s.</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">2 · Classify</div>
+          <div class="pipe-ttl">2-Seat Arbitration</div>
+          <div class="pipe-txt">Separates <code>RED</code> blockers from <code>YEL</code> active work, <code>GRN</code> resolved, and <code>BLU</code> broadcasts.</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">3 · Focus RED</div>
+          <div class="pipe-ttl">Top-Left Priority</div>
+          <div class="pipe-txt">Click any <code>RED ◆</code> cell to inspect full context; reply inline or press <span class="kbd">O</span> to open Slack/Gmail.</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">4 · Track Work</div>
+          <div class="pipe-ttl">1-Key Pin (<span class="kbd">S</span>)</div>
+          <div class="pipe-txt">Pin multi-hour deliverables into ☀ Smriti; completing in Smriti offers 1-click <code>↩ ACK &amp; Close</code>.</div>
+        </div>
+        <div class="pipe-step">
+          <div class="pipe-num">5 · Batch Clear</div>
+          <div class="pipe-ttl">Sweep GRN + BLU</div>
+          <div class="pipe-txt"><code>Select All GRN+BLU</code> batch-acknowledges or marks Done in 1 click (<code>RED/YEL</code> strictly protected).</div>
+        </div>
+      </div>
+
+      <div class="shot-frame" data-zoom="screenshots/v10-split-mirchi-smriti.png">
+        <img src="screenshots/v10-split-mirchi-smriti.png" alt="Mirchi + Smriti Side-by-Side Split Mode on macOS" />
+        <div class="shot-cap">
+          <span><b><code>🌶️ + Smriti</code> Split Workbench (<code>MAX</code> / Desktop Window <code>⧉</code>):</b> Left = Slack + Email Priority Matrix &amp; Bulk Triage · Right = ☀ Smriti P1/P2/P3 Action List.</span>
+          <span style="color:var(--muted);font-family:var(--font-mono);">Click to zoom</span>
+        </div>
+      </div>
+
+      <div class="three-col">
+        <div class="info-card">
+          <h4>3 Operating Modes</h4>
+          <p>Switch anytime: <b><code>🌶️ Mirchi</code></b> (compact radar), <b><code>🌶️ + Smriti</code></b> (side-by-side workbench), or <b><code>☀ Smriti</code></b> (standalone offline task list — requires zero tokens).</p>
+        </div>
+        <div class="info-card">
+          <h4>Adaptive Windowing</h4>
+          <p>Cycle <b><code>⤢ S / L / MAX</code></b>, drag the corner grip <code>◢</code>, detach a full macOS window (<b><code>⧉</code></b>), or float <b><code>📌 Sticky</code></b> above all Spaces.</p>
+        </div>
+        <div class="info-card">
+          <h4>Keyboard-Driven Speed</h4>
+          <p><span class="kbd">J</span>/<span class="kbd">K</span> navigate · <span class="kbd">↵</span> details · <span class="kbd">S</span> pin to Smriti · <span class="kbd">A</span> +1 ACK · <span class="kbd">E</span> mark Done · <span class="kbd">X</span> mute thread · <span class="kbd">O</span> open source.</p>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <span>🌶️ Mirchi User Guide · Throughput Mechanics &amp; ☀ Smriti Integration</span>
+        <span>Page 2 of 5</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: ORG AUTO-DISCOVERY, HIGH-VOLUME FILTERS & CALL GUARD ==================== -->
+    <section class="page-sheet">
+      <div class="page-kicker">
+        <span>Configuration &amp; Signal Tuning (`⚙ Setup`)</span>
+        <span>Page 3 of 5 · Org Auto-Discovery, Multi-Workspace Watchlists &amp; Call Guard</span>
+      </div>
+      <h2 class="sec-title">Auto-Discover Your Org Graph, Tune Signal Gates &amp; Protect Focus Blocks</h2>
+      <p class="lead">
+        Whether you work as an individual contributor tracking 5 project channels or lead an organization spanning dozens of war-rooms, <b><code>⚙ Setup</code></b> adapts in seconds without manual username lookups.
+      </p>
+
+      <div class="two-col">
+        <div class="shot-frame" data-zoom="screenshots/v10-setup-org-discovery.png">
+          <img src="screenshots/v10-setup-org-discovery.png" alt="Mirchi Keychain & Org Auto-Discovery Modal (Top Half)" />
+          <div class="shot-cap">
+            <span><b>1. Keychain Vault &amp; Org Discovery:</b> Auto-populates reporting chain (Depth 1 or Depth 2) and direct team members so delegated replies auto-grade <code>GRN</code>.</span>
+          </div>
+        </div>
+
+        <div class="shot-frame" data-zoom="screenshots/v10-setup-channels-schedule.png">
+          <img src="screenshots/v10-setup-channels-schedule.png" alt="Mirchi Channels to Monitor, Focus Gate, and Call-Safe Schedule (Bottom Half)" />
+          <div class="shot-cap">
+            <span><b>2. Channel Scope &amp; Call-Safe Schedule:</b> Monitor <code>🌐 ALL</code> @mentions (or explicit <code>#channels</code>), optional secondary RND workspace, and Zoom/Mic call pause.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="three-col">
+        <div class="info-card">
+          <h4>✨ Flexible Identifier Input</h4>
+          <p>Every roster field accepts <b><code>@handles</code></b>, <b><code>emails</code></b> (<code>name@company.com</code>), or raw <b>Slack IDs</b> (<code>U.../W...</code>) with native <code>⌘C/⌘V</code> + <code>📋 Paste</code> buttons and 1-click <code>🔄 Resolve</code>.</p>
+        </div>
+        <div class="info-card">
+          <h4>🌐 <code>ALL</code> Mentions + Watchlists</h4>
+          <p>Leave Field 4a on <b><code>ALL</code></b> to catch every DM, group chat, and channel where you are <code>@tagged</code> — plus optional ambient watchlists for high-priority incident/release channels across workspaces.</p>
+        </div>
+        <div class="info-card">
+          <h4>🎯 High-Volume Leadership Filter</h4>
+          <p>During peak release or incident weeks with 100+ daily mentions, enable the <b>Leadership &amp; Partner Leads Focus Gate</b> or mute noisy bot/sender handles in 1 click so <code>RED</code> stays strictly high-signal.</p>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <span>🌶️ Mirchi User Guide · Org Discovery, Filtering &amp; Call-Safe Scheduling</span>
+        <span>Page 3 of 5</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: 60-SECOND INSTALL, COPYABLE MANIFEST & GMAIL SETUP ==================== -->
+    <section class="page-sheet">
+      <div class="page-kicker">
+        <span>60-Second Installation &amp; Copyable Slack App Manifest</span>
+        <span>Page 4 of 5 · Setup Runbook, Copy-Paste YAML &amp; Optional Gmail Scan</span>
+      </div>
+      <h2 class="sec-title">Install in 60 Seconds — Copyable Slack YAML + Optional Gmail Integration</h2>
+      <p class="lead">
+        Each user runs an isolated local instance on their Mac (`swiftc` + `python3` stdlib — zero `pip` packages, zero root daemons, zero external webhooks). Copy the manifest text directly from the right column and paste it at <code>api.slack.com/apps</code>.
+      </p>
+
+      <div class="two-col">
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="info-card" style="border-left:3.5px solid var(--crimson);background:#ffffff;">
+            <h4>Step 1 — Clone &amp; Launch Menu-Bar App (15s)</h4>
+            <p>Compiles signed <code>MirchiBar.app</code>, pins the notch-safe <b>Red Chili (🌶️)</b> in your top-right menu bar, and starts local <code>127.0.0.1:19477</code>:</p>
+            <div class="code-block"><button type="button" class="copy-btn" data-copy="git clone https://github.com/rithviksj/mirchi.git && cd mirchi && ./install-mirchi-bar.sh --apply">Copy</button>git clone https://github.com/rithviksj/mirchi.git &amp;&amp; cd mirchi &amp;&amp; ./install-mirchi-bar.sh --apply</div>
+          </div>
+
+          <div class="info-card" style="border-left:3.5px solid var(--slack);background:#ffffff;">
+            <h4>Step 2 — Paste Copyable Manifest at <code>api.slack.com/apps</code> (30s)</h4>
+            <ol>
+              <li>Open <b><code>https://api.slack.com/apps</code></b> &rarr; <b>Create New App</b> &rarr; <b>From an app manifest</b>.</li>
+              <li>Select your workspace &rarr; switch to the <b>YAML</b> tab &rarr; click <b><code>📋 Copy YAML</code></b> on the right (or run <code>pbcopy &lt; slack-app-manifest.yaml</code>) and paste.</li>
+              <li>Click <b>Create</b> &rarr; <b>Install to Workspace</b> &rarr; copy your <b>User OAuth Token (<code>xoxp-...</code>)</b>.</li>
+            </ol>
+          </div>
+
+          <div class="info-card" style="border-left:3.5px solid var(--green);background:#ffffff;">
+            <h4>Step 3 — Save Token to Keychain &amp; Scan (15s)</h4>
+            <ol>
+              <li>Click <b><code>🌶️</code></b> in the menu bar &rarr; click <b><code>⚙</code></b> &rarr; paste <code>xoxp-...</code> into Field 1a (stored in macOS Login Keychain <code>app.mirchi.slack-token</code>; optional 2nd RND token in 1b).</li>
+              <li>Click <b><code>⚡ Scan Org</code></b> / <b><code>👥 Scan Team</code></b> (optional) &rarr; <b>Save to Keychain &amp; Scan</b>. (Or click <b>Use ☀ Smriti Only</b> with zero tokens.)</li>
+            </ol>
+          </div>
+
+          <div class="info-card" style="border-left:3.5px solid var(--email);background:#ffffff;">
+            <h4>✉️ Step 4 (Optional) — Enable Local Gmail Scan (<code>To:</code> vs. <code>Cc:</code>)</h4>
+            <ul>
+              <li><b>Auto-Detect (Existing Claude / IDEX Gmail MCP):</b> If <code>~/.gmail-mcp/gcp-oauth.keys.json</code> + <code>credentials.json</code> exist on your Mac, Mirchi enables <code>gmail_connected: true</code> automatically with zero setup.</li>
+              <li><b>Fresh Mac (2-min one-time):</b> Enable <b>Gmail API</b> in Google Cloud Console &rarr; create a <b>Desktop OAuth Client</b> &rarr; save JSON to <code>~/.gmail-mcp/gcp-oauth.keys.json</code> &rarr; run <code>npx -y @gongrzhe/server-gmail-autoauth-mcp auth</code> once.</li>
+              <li><b>Inbox Rules:</b> Personal <code>To:</code> asks &amp; active multi-reply threads &rarr; <b><code>RED</code></b> · teammate replied &rarr; <b><code>GRN</code></b> · outbound promises &rarr; <b><code>YEL ⏰</code></b> · mass <code>To:</code> (&ge;6) / <code>Cc:</code> / Workday / ServiceNow &rarr; <b><code>BLU</code></b>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div class="info-card" style="background:#ffffff;border-left:3.5px solid var(--slack);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+              <h4 style="margin:0;">📋 Copyable <code>slack-app-manifest.yaml</code> (YAML Tab)</h4>
+              <a href="slack-app-manifest.yaml" download style="font-size:10.5px;font-weight:700;color:var(--slack);text-decoration:none;">⬇ Download .yaml</a>
+            </div>
+            <p style="margin-top:2px;font-size:11px;">Selectable text in PDF &amp; browser (or 1-click <b>Copy YAML</b> / <code>pbcopy &lt; slack-app-manifest.yaml</code>):</p>
+            <div class="manifest-pre"><button type="button" class="copy-btn" data-copy="display_information:&#10;  name: Mirchi Personal Radar&#10;  description: Local macOS Menu-Bar Slack &amp; Email Attention + 2-Seat Council Radar (127.0.0.1 + Keychain)&#10;  background_color: &quot;#9f2f37&quot;&#10;oauth_config:&#10;  scopes:&#10;    user:&#10;      - channels:read&#10;      - channels:history&#10;      - groups:read&#10;      - groups:history&#10;      - im:read&#10;      - im:history&#10;      - mpim:read&#10;      - mpim:history&#10;      - search:read&#10;      - users:read&#10;      - users:read.email&#10;      - chat:write&#10;settings:&#10;  org_deploy_enabled: false&#10;  socket_mode_enabled: false&#10;  token_rotation_enabled: false">📋 Copy YAML</button>display_information:
+  name: Mirchi Personal Radar
+  description: Local macOS Menu-Bar Slack &amp; Email Attention + 2-Seat Council Radar (127.0.0.1 + Keychain)
+  background_color: "#9f2f37"
+oauth_config:
+  scopes:
+    user:
+      - channels:read
+      - channels:history
+      - groups:read
+      - groups:history
+      - im:read
+      - im:history
+      - mpim:read
+      - mpim:history
+      - search:read
+      - users:read
+      - users:read.email
+      - chat:write
+settings:
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false</div>
+          </div>
+
+          <div class="info-card" style="background:#ffffff;border-left:3.5px solid #475569;">
+            <h4>🧹 Clean Uninstall &amp; 5-Point Verification Audit</h4>
+            <div class="code-block"><button type="button" class="copy-btn" data-copy="./install-mirchi-bar.sh --verify">Copy</button># Verify status  |  --uninstall (keep Keychain)  |  --uninstall --purge (full wipe)
+./install-mirchi-bar.sh --verify
+./install-mirchi-bar.sh --uninstall --purge</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <span>🌶️ Mirchi v10 · 60-Second Setup &amp; Copyable Slack Manifest</span>
+        <span>Page 4 of 5</span>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: TECHNICAL & SECURITY Q&A (LLM, KEYS, IDE INTEGRATION, GMAIL) ==================== -->
+    <section class="page-sheet">
+      <div class="page-kicker">
+        <span>Technical &amp; Security Q&amp;A</span>
+        <span>Page 5 of 5 · Zero-LLM Verification, Credential Boundaries &amp; AI-IDE Workflows</span>
+      </div>
+      <h2 class="sec-title">Architecture &amp; Security Verification: Zero External LLMs, Local Execution</h2>
+      <p class="lead" style="margin-bottom:10px;">
+        Direct answers to common security, credential, and workflow questions: <code>run_two_person_council()</code> (<code>mirchi_engine.py:1160</code>) is a <b>deterministic local Python policy engine</b> — it makes <b>zero external LLM calls</b>, incurs <b>$0.00 in model costs</b>, and never transmits Slack or email content to any model provider.
+      </p>
+
+      <div class="qa-grid">
+        <div class="qa-card">
+          <div class="qa-q">Q1 · How are RED / YEL / GRN / BLU judged if no LLM is called?</div>
+          <div class="qa-a">
+            Every thread is evaluated deterministically in sub-millisecond Python inside <code>mirchi_engine.py</code> by two opposing rule sets:
+            <ul>
+              <li><b>Seat 1 (Escalation Advocate):</b> Evaluates direct <code>@you</code> / DM / personal <code>To:</code> asks, leadership sender roles (<code>◆</code>), active multi-turn back-and-forth threads where you haven't weighed in, ticket/incident markers, and age.</li>
+              <li><b>Seat 2 (Noise &amp; Delegation Skeptic):</b> Checks whether a teammate (<code>team_handles</code>) or subject-matter expert already answered (<b><code>GRN · +1 ACK</code></b>), whether you added a <code>✅</code> (<code>white_check_mark</code>) reaction or replied in DM within 8h (<b><code>CLOSED</code></b>), or whether the thread is an automated IT/ServiceNow/Workday/mass-<code>Cc:</code> blast (<b><code>BLU</code></b>).</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="qa-card is-slate">
+          <div class="qa-q">Q2 · Where does the service run, whose LLM is wired in, and whose tokens are used?</div>
+          <div class="qa-a">
+            <ul>
+              <li><b>Where It Runs:</b> <b>100% on your MacBook</b> as a user LaunchAgent bound strictly to <code>127.0.0.1:19477</code> with SQLite WAL storage at <code>~/.mirchi/radar.sqlite</code> (<code>0700</code> permissions). Non-loopback or DNS-rebinding requests are rejected with <code>HTTP 403</code>.</li>
+              <li><b>Whose LLM?</b> <b>None ($0.00).</b> Zero requests to OpenAI, Anthropic, Gemini, Vertex AI, Bedrock, or AI gateways.</li>
+              <li><b>Whose Tokens?</b> <b>Strictly your own, stored locally:</b> zero LLM API keys exist in Mirchi — only your personal Slack <code>xoxp-...</code> in <b>macOS Login Keychain</b> (<code>app.mirchi.slack-token</code> + optional <code>app.mirchi.slack-rnd-token</code>) and optional local Gmail OAuth in <code>~/.gmail-mcp/</code>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="qa-card is-green">
+          <div class="qa-q">Q3 · Do I need LLM API keys configured, and how can I verify network &amp; token state myself?</div>
+          <div class="qa-a">
+            <b>No LLM keys or AI gateways are needed.</b> You do not need <code>ANTHROPIC_API_KEY</code>, <code>OPENAI_API_KEY</code>, Vertex credentials, or AI gateways access — Mirchi runs identically on a clean Mac. Verify outbound endpoints and local state in 5 seconds:
+            <div class="code-block"><button type="button" class="copy-btn" data-copy="grep -rnE 'https://' mirchi_engine.py mirchi_server.py && ./install-mirchi-bar.sh --verify">Copy</button># 1) Inspect all outbound URLs (strictly slack.com + googleapis.com):
+grep -rnE "https://" mirchi_engine.py mirchi_server.py
+# 2) Audit LaunchAgents, Keychain, Gmail status &amp; menu-bar health:
+./install-mirchi-bar.sh --verify &amp;&amp; curl -s http://127.0.0.1:19477/api/settings</div>
+          </div>
+        </div>
+
+        <div class="qa-card is-violet">
+          <div class="qa-q">Q4 · How does Mirchi work alongside Claude Code, Cursor, IDEX, Windsurf, or Gemini CLI?</div>
+          <div class="qa-a">
+            Mirchi includes <b><code>CLAUDE.md</code> / <code>AGENTS.md</code></b> so AI coding tools can assist with setup or local querying using their own existing IDE session — while Mirchi itself never reads IDE keys or exposes tokens:
+            <ul>
+              <li><b>Guided Local Setup:</b> Open the repo in Claude Code, Cursor, or IDEX and ask: <i>"Set up Mirchi for me."</i> The agent compiles the binary, runs the 16 unit tests, updates non-secret preferences in <code>~/.mirchi/config.json</code>, and prompts you to paste your <code>xoxp-</code> token directly into the macOS Keychain dialog (never into chat).</li>
+              <li><b>Ad-Hoc Triage via Loopback API:</b> Ask your IDE agent to read <code>http://127.0.0.1:19477/api/mirchi/overview</code> to summarize open <code>RED</code> blockers or draft responses on demand.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="qa-card is-blue" style="grid-column: 1 / -1;">
+          <div class="qa-q">Q5 · Does Gmail scanning route through any third-party server, and how do I check if Email Scan is active?</div>
+          <div class="qa-a">
+            <b>Direct Google TLS only:</b> <code>mirchi_engine.py</code> exchanges your local refresh token in <code>~/.gmail-mcp/credentials.json</code> directly with <code>https://oauth2.googleapis.com/token</code> and queries <code>https://gmail.googleapis.com/gmail/v1/users/me/threads</code> (<code>in:inbox newer_than:14d -category:promotions -category:social -category:forums -from:noreply</code>) from your Mac.
+            <b>Check connection status anytime:</b> open <code>🌶️ &rarr; ⚙ Setup &rarr; Section 8</code> (displays <b><code>✓ Connected via ~/.gmail-mcp</code></b>) or run <code>curl -s http://127.0.0.1:19477/api/health | grep gmail_connected</code>. If Gmail MCP is already set up for Claude Code or IDEX, Mirchi picks it up automatically; on a new Mac, save a Google Cloud Desktop OAuth JSON to <code>~/.gmail-mcp/gcp-oauth.keys.json</code> and run <code>npx -y @gongrzhe/server-gmail-autoauth-mcp auth</code> once.
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-footer">
+        <span>🌶️ Mirchi v10 · High-Signal Local Slack &amp; Email Triage for macOS</span>
+        <span>Page 5 of 5 · Repository: <code>https://github.com/rithviksj/mirchi</code></span>
+      </div>
+    </section>
+  </main>
+
+  <div class="lb-backdrop" id="lb" onclick="this.classList.remove('is-open')">
+    <img id="lb-img" src="" alt="Full-size preview" />
+  </div>
+
+  <script>
+    (function () {
+      const lb = document.getElementById('lb');
+      const lbImg = document.getElementById('lb-img');
+      document.querySelectorAll('[data-zoom]').forEach((el) => {
+        el.onclick = () => {
+          lbImg.src = el.getAttribute('data-zoom');
+          lb.classList.add('is-open');
+        };
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') lb.classList.remove('is-open');
+      });
+      document.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.onclick = async (ev) => {
+          ev.stopPropagation();
+          try {
+            await navigator.clipboard.writeText(btn.getAttribute('data-copy'));
+            const orig = btn.textContent;
+            btn.textContent = '✓ Copied';
+            setTimeout(() => { btn.textContent = orig; }, 1400);
+          } catch (_) {}
+        };
+      });
+    })();
+  </script>
+</body>
+</html>

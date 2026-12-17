@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="en" data-ruby-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mirchi 🌶️ — Scoville-graded Slack &amp; email, because &quot;quick question&quot; rarely is.</title>
+  <link rel="stylesheet" href="/static/vendor/fonts/fonts.css?v=10.3" />
+  <link rel="stylesheet" href="/static/mirchi-radar.css?v=10.3" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #f5f5f1;
+      color: #0f172a;
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'IBM Plex Sans', 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    html[data-ruby-theme="dark"], html[data-ruby-theme="dark"] body {
+      background: #0d1118;
+      color: #e2e8f0;
+    }
+    .mir-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 5px 10px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      flex-wrap: nowrap;
+    }
+    html[data-ruby-theme="dark"] .mir-topbar {
+      background: rgba(19, 25, 36, 0.94);
+    }
+    .mir-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+    }
+    .mir-badge {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      background: rgba(220, 38, 38, 0.11);
+      color: #b91c1c;
+      border: 1px solid rgba(220, 38, 38, 0.28);
+    }
+    html[data-ruby-theme="dark"] .mir-badge {
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.36);
+    }
+    @media (max-width: 760px) {
+      .mir-badge, #mir-owner-pill { display: none; }
+    }
+    .mir-mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      flex-shrink: 0;
+    }
+    .mir-mode-pill {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 650;
+      padding: 3.5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      opacity: 0.78;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .mir-mode-pill:hover { opacity: 1; background: rgba(148, 163, 184, 0.14); }
+    .mir-mode-pill.is-active {
+      opacity: 1;
+      background: #dc2626;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(220, 38, 38, 0.32);
+    }
+    .mir-mode-pill[data-app-mode="mirchi_only"].is-active {
+      background: #b91c1c;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(185, 28, 28, 0.32);
+    }
+    .mir-mode-pill[data-app-mode="smriti_only"].is-active {
+      background: #d97706;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(217, 119, 6, 0.30);
+    }
+    .mir-count-tag {
+      font-family: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace;
+      font-size: 10.5px;
+      padding: 0.5px 5.5px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.14);
+    }
+    .mir-mode-pill.is-active .mir-count-tag {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+    html[data-ruby-theme="dark"] .mir-count-tag {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .mir-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .mir-top-actions .sr-btn {
+      padding: 3px 7px;
+      font-size: 11px;
+    }
+    .mir-shell {
+      padding: 4px 6px 5px;
+      max-width: 1920px;
+      margin: 0 auto;
+      height: calc(100vh - 38px);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .mir-size-btn {
+      font-family: 'JetBrains Mono', 'SF Mono', ui-monospace, monospace !important;
+      font-size: 10.5px !important;
+      font-weight: 700 !important;
+      letter-spacing: 0.02em;
+      padding: 3px 7px !important;
+    }
+    .mir-size-btn.is-expanded {
+      background: rgba(220, 38, 38, 0.11);
+      border-color: rgba(220, 38, 38, 0.36);
+      color: #b91c1c;
+    }
+    html[data-ruby-theme="dark"] .mir-size-btn.is-expanded {
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.42);
+    }
+    .mir-resize-grip {
+      position: fixed;
+      right: 2px;
+      bottom: 2px;
+      width: 16px;
+      height: 16px;
+      cursor: nwse-resize;
+      z-index: 950;
+      opacity: 0.48;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 2px;
+      user-select: none;
+      transition: opacity 0.12s ease;
+    }
+    .mir-resize-grip:hover {
+      opacity: 0.95;
+    }
+    body.is-desktop-window .mir-resize-grip,
+    body.is-desktop-window #mir-size-btn {
+      display: none !important;
+    }
+    .mir-stage {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 7px;
+    }
+    .mir-stage.view-split {
+      grid-template-columns: 1.18fr 0.92fr;
+    }
+    #page-mirchi-radar {
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+    }
+    .mir-smriti-pane {
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+      display: none;
+      flex-direction: column;
+    }
+    .mir-smriti-pane.is-visible {
+      display: flex;
+    }
+    .mir-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.54);
+      backdrop-filter: blur(3px);
+      z-index: 9900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .mir-modal {
+      width: min(540px, 94vw);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 13px;
+      border: 1px solid #dbe2ec;
+      padding: 0 18px 16px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+      position: relative;
+    }
+    html[data-ruby-theme="dark"] .mir-modal {
+      background: #171f2d;
+      color: #e2e8f0;
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+    .mir-modal-head {
+      position: sticky;
+      top: 0;
+      z-index: 3;
+      background: inherit;
+      padding: 14px 0 8px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .mir-modal-close {
+      border: 1px solid rgba(148, 163, 184, 0.36);
+      background: rgba(148, 163, 184, 0.12);
+      color: inherit;
+      border-radius: 7px;
+      width: 26px;
+      height: 26px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mir-modal-close:hover {
+      background: rgba(220, 38, 38, 0.14);
+      border-color: rgba(220, 38, 38, 0.45);
+      color: #dc2626;
+    }
+    .mir-modal-foot {
+      position: sticky;
+      bottom: -16px;
+      z-index: 3;
+      background: inherit;
+      padding: 10px 0 2px;
+      margin-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mir-field { margin-bottom: 12px; }
+    .mir-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .mir-field input, .mir-field textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-family: inherit;
+      background: transparent;
+      color: inherit;
+    }
+    .mir-howto {
+      background: rgba(148, 163, 184, 0.10);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 9px;
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      font-size: 12px;
+      line-height: 1.48;
+    }
+    .mir-modal {
+      width: min(580px, 95vw);
+    }
+    .mir-field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+    .mir-field-head label { margin-bottom: 0; }
+    .mir-mini-btn {
+      border: 1px solid rgba(148, 163, 184, 0.38);
+      background: rgba(148, 163, 184, 0.10);
+      color: inherit;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 650;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      transition: all 0.12s ease;
+    }
+    .mir-mini-btn:hover {
+      border-color: #dc2626;
+      background: rgba(220, 38, 38, 0.08);
+      color: #b91c1c;
+    }
+    html[data-ruby-theme="dark"] .mir-mini-btn:hover {
+      color: #f87171;
+      border-color: #f87171;
+    }
+    .mir-mini-btn.is-active {
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }
+    .mir-discover-card {
+      background: rgba(220, 38, 38, 0.045);
+      border: 1px solid rgba(220, 38, 38, 0.22);
+      border-radius: 9px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      font-size: 11.5px;
+    }
+    html[data-ruby-theme="dark"] .mir-discover-card {
+      background: rgba(248, 113, 113, 0.07);
+      border-color: rgba(248, 113, 113, 0.26);
+    }
+    .mir-depth-seg {
+      display: inline-flex;
+      border: 1px solid rgba(148, 163, 184, 0.36);
+      border-radius: 7px;
+      padding: 1.5px;
+      gap: 2px;
+      background: rgba(148, 163, 184, 0.09);
+    }
+    .mir-chip-tray {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 5px;
+      max-height: 98px;
+      overflow-y: auto;
+    }
+    .mir-person-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 4px 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      border: 1px solid rgba(44, 125, 99, 0.36);
+      background: rgba(44, 125, 99, 0.10);
+      color: inherit;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+    .mir-person-chip.is-muted-pill {
+      border-color: rgba(148, 163, 184, 0.42);
+      background: rgba(148, 163, 184, 0.12);
+    }
+    .mir-person-chip.is-candidate {
+      border-color: rgba(37, 99, 235, 0.36);
+      background: rgba(37, 99, 235, 0.08);
+      padding: 2px 4px 2px 8px;
+    }
+    .mir-chip-act {
+      border: none;
+      border-radius: 999px;
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+    .mir-chip-act.is-add {
+      background: rgba(22, 163, 74, 0.18);
+      color: #15803d;
+    }
+    .mir-chip-act.is-add:hover {
+      background: #16a34a;
+      color: #ffffff;
+    }
+    .mir-chip-act.is-remove {
+      background: rgba(185, 28, 28, 0.13);
+      color: #b91c1c;
+    }
+    .mir-chip-act.is-remove:hover {
+      background: #dc2626;
+      color: #ffffff;
+    }
+    html[data-ruby-theme="dark"] .mir-chip-act.is-add { color: #4ade80; }
+    html[data-ruby-theme="dark"] .mir-chip-act.is-remove { color: #f87171; }
+    .mir-person-chip .mir-chip-rel {
+      font-size: 9.5px;
+      opacity: 0.68;
+      font-weight: 500;
+    }
+    .mir-cand-box {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(220, 38, 38, 0.24);
+      display: none;
+    }
+    .mir-cand-box.is-open { display: block; }
+    .mir-cand-group-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      opacity: 0.72;
+      margin: 5px 0 3px;
+    }
+    #mir-global-toast {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 9950;
+      background: #0f172a;
+      color: #f8fafc;
+      border-left: 4px solid #dc2626;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      display: none;
+      align-items: center;
+      gap: 8px;
+    }
+    #mir-global-toast.is-open { display: inline-flex; }
+    .mir-uninst-card {
+      margin-top: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.34);
+      border-radius: 9px;
+      padding: 8px 10px;
+      background: rgba(148, 163, 184, 0.06);
+      font-size: 11px;
+    }
+    .mir-uninst-card[open] {
+      border-color: rgba(220, 38, 38, 0.36);
+      background: rgba(220, 38, 38, 0.035);
+    }
+    .mir-uninst-card summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      list-style: none;
+      user-select: none;
+    }
+    .mir-uninst-card summary::-webkit-details-marker { display: none; }
+    .mir-cmd-row {
+      margin-top: 7px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.04);
+    }
+    html[data-ruby-theme="dark"] .mir-cmd-row {
+      background: rgba(2, 6, 23, 0.45);
+    }
+    .mir-cmd-pre {
+      margin: 4px 0 0;
+      padding: 5px 7px;
+      border-radius: 5px;
+      background: #0f172a;
+      color: #f1f5f9;
+      font-family: 'JetBrains Mono', 'SF Mono', Menlo, monospace;
+      font-size: 10px;
+      line-height: 1.45;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body class="mir-menubar-mode">
+  <header class="mir-topbar">
+    <div class="mir-brand">
+      <!-- Sleek Cayenne Red Chili Logo -->
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" title="Mirchi — Scoville-graded Slack &amp; email, because &quot;quick question&quot; rarely is.">
+        <defs>
+          <linearGradient id="mirChiliGrad" x1="17" y1="6" x2="5" y2="19" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#f43f5e"/>
+            <stop offset="52%" stop-color="#dc2626"/>
+            <stop offset="100%" stop-color="#881337"/>
+          </linearGradient>
+        </defs>
+        <path d="M18.3 7.8C17.9 6.4 16.6 5.8 15.2 6.2C12.3 9.4 7.5 16.5 2.7 17.8C2.1 18.0 2.5 19.0 3.3 18.9C9.2 19.5 16.8 15.1 18.7 9.9C18.9 9.1 18.7 8.4 18.3 7.8Z" fill="url(#mirChiliGrad)" stroke="#7f1d1d" stroke-width="0.95" stroke-linejoin="round"/>
+        <path d="M15.2 7.5C12.3 10.6 8.6 15.2 5.4 17.0" stroke="rgba(255,255,255,0.55)" stroke-width="1.05" stroke-linecap="round"/>
+        <path d="M14.8 6.4C16.5 5.4 19.0 7.5 18.8 10.0L16.8 9.3L16.0 7.9Z" fill="#1ea84a"/>
+        <path d="M17.4 7.2C18.1 4.9 19.7 3.4 21.6 3.0" stroke="#22bd54" stroke-width="1.65" stroke-linecap="round"/>
+      </svg>
+      <span title="Mirchi — Scoville-graded Slack &amp; email, because &quot;quick question&quot; rarely is.">Mirchi</span>
+      <span class="mir-badge" title="100% Local Loopback · Token stored only in your macOS Login Keychain">127.0.0.1</span>
+      <span id="mir-owner-pill" style="font-size:11px;opacity:0.72;"></span>
+    </div>
+
+    <!-- Clean 3-Way Mode Switcher -->
+    <div class="mir-mode-switch" role="tablist" aria-label="Operating Mode">
+      <button type="button" class="mir-mode-pill is-active" data-app-mode="mirchi_only" title="Mirchi Radar Only (compact window; flaps open only when Details requested)">
+        🌶️ Mirchi
+      </button>
+      <button type="button" class="mir-mode-pill" data-app-mode="mirchi_smriti" title="Side-by-Side: Mirchi Radar + Smriti Action Scratchpad">
+        🌶️ + Smriti
+      </button>
+      <button type="button" class="mir-mode-pill" data-app-mode="smriti_only" title="Pure Smriti Action Scratchpad Only (hides Slack/Email radar &amp; urgent menu-bar count)">
+        ☀ Smriti <span class="mir-count-tag" id="mir-smriti-count">0</span>
+      </button>
+    </div>
+
+    <div class="mir-top-actions">
+      <button type="button" class="sr-btn mir-size-btn" id="mir-size-btn" title="Cycle popover size: S (Compact) · L (Large) · MAX (94% Display) — or drag bottom-right corner!">⤢ S</button>
+      <button type="button" class="sr-btn" id="mir-window-btn" title="Detach as freely-resizable macOS Desktop Window (supports native Green Full-Screen button)">⧉</button>
+      <button type="button" class="sr-btn" id="mir-float-smriti-btn" title="Pop out Smriti as an always-on-top floating macOS Stickies window">📌</button>
+      <button type="button" class="sr-btn" id="mir-settings-btn" title="Team, Keychain Setup &amp; Clean Uninstall Instructions">⚙</button>
+      <button type="button" class="sr-btn" id="mir-guide-btn" title="Open Light-Theme User Guide &amp; PDF (/guide)">📖 Guide</button>
+      <button type="button" class="sr-btn" id="mir-deck-btn" title="Open Step-by-Step Big Splash Demo &amp; Architecture Deck (/deck)">🎬 Demo</button>
+      <button type="button" class="sr-btn" id="mir-browser-btn" title="Open full tab in browser">↗</button>
+      <button type="button" class="sr-btn" id="mir-theme-btn" title="Toggle Light / Dark Theme">◐</button>
+    </div>
+  </header>
+
+  <main class="mir-shell">
+    <div class="mir-stage" id="mir-stage">
+      <div id="page-mirchi-radar"></div>
+      <section class="mir-smriti-pane" id="mir-smriti-pane"></section>
+    </div>
+  </main>
+
+  <div id="mir-global-toast"></div>
+  <div class="mir-resize-grip" id="mir-resize-grip" title="Drag to resize window · Double-click to reset size">
+    <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+      <path d="M11 3L3 11M11 7L7 11M11 10.5L10.5 11" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <script>
+    if (location.search.includes('window=1') || location.search.includes('sticky=1')) {
+      document.body.classList.add('is-desktop-window');
+    }
+    window.currentPage = 'mirchi';
+    window.MirchiAppState = {
+      appMode: (function () {
+        if (location.search.includes('mode=smriti_only')) return 'smriti_only';
+        if (location.search.includes('mode=mirchi_only')) return 'mirchi_only';
+        return localStorage.getItem('mirchi.appMode.v92') || 'mirchi_only';
+      })(),
+      sizePreset: localStorage.getItem('mirchi.sizePreset.v1') || 'compact',
+      customW: Number(localStorage.getItem('mirchi.customW.v1') || 0),
+      customH: Number(localStorage.getItem('mirchi.customH.v1') || 0),
+      detailFlapOpen: false,
+      pinnedThreads: {},
+    };
+    window.RubyAuth = {
+      isOwner: function () { return true; },
+      isUnlocked: function () { return true; },
+      authHeaders: function (extra) { return Object.assign({}, extra || {}); },
+      clearToken: function () {},
+    };
+
+    window.updateSizeButtonBadge = function () {
+      const btn = document.getElementById('mir-size-btn');
+      if (!btn) return;
+      const p = window.MirchiAppState.sizePreset || 'compact';
+      if (p === 'max') {
+        btn.textContent = '⤢ MAX';
+        btn.classList.add('is-expanded');
+      } else if (p === 'large') {
+        btn.textContent = '⤢ L';
+        btn.classList.add('is-expanded');
+      } else if (p === 'custom') {
+        btn.textContent = '⤢ FIT';
+        btn.classList.add('is-expanded');
+      } else {
+        btn.textContent = '⤢ S';
+        btn.classList.remove('is-expanded');
+      }
+      document.body.classList.toggle('is-wide-surface', p === 'max' || window.innerWidth >= 1220);
+    };
+
+    window.setMirchiSizePreset = function (preset) {
+      const valid = ['compact', 'large', 'max', 'custom'];
+      const next = valid.includes(preset) ? preset : 'compact';
+      window.MirchiAppState.sizePreset = next;
+      if (next !== 'custom') {
+        window.MirchiAppState.customW = 0;
+        window.MirchiAppState.customH = 0;
+        try {
+          localStorage.removeItem('mirchi.customW.v1');
+          localStorage.removeItem('mirchi.customH.v1');
+        } catch (_) {}
+      }
+      try { localStorage.setItem('mirchi.sizePreset.v1', next); } catch (_) {}
+      window.updateSizeButtonBadge();
+      window.syncNativePopoverDimensions();
+      if (window.MirchiAppState.appMode !== 'smriti_only' && window.loadMirchiRadar) {
+        setTimeout(() => window.loadMirchiRadar(false), 60);
+      }
+    };
+
+    // Dynamically resize the native macOS NSPopover: supports S (Compact), L (Large), MAX (94% screen), or custom drag!
+    window.syncNativePopoverDimensions = function () {
+      window.updateSizeButtonBadge();
+      if (location.search.includes('sticky=1') || location.search.includes('window=1')) return;
+      if (!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.mirchiNative)) return;
+      const mode = window.MirchiAppState.appMode;
+      const flap = Boolean(window.MirchiAppState.detailFlapOpen);
+      const preset = window.MirchiAppState.sizePreset || 'compact';
+
+      if (preset === 'max') {
+        try {
+          window.webkit.messageHandlers.mirchiNative.postMessage({
+            action: 'setPopoverSize',
+            width: 1600,
+            height: 1000,
+            maxScreen: true,
+          });
+        } catch (_) {}
+        return;
+      }
+
+      if (preset === 'custom' && window.MirchiAppState.customW >= 560 && window.MirchiAppState.customH >= 480) {
+        const minFlapW = (mode === 'mirchi_smriti') ? 1040 : (flap ? 1020 : 560);
+        try {
+          window.webkit.messageHandlers.mirchiNative.postMessage({
+            action: 'setPopoverSize',
+            width: Math.max(window.MirchiAppState.customW, minFlapW),
+            height: window.MirchiAppState.customH,
+            maxScreen: false,
+          });
+        } catch (_) {}
+        return;
+      }
+
+      let targetW = 680;
+      let targetH = 575;
+      if (preset === 'large') {
+        if (mode === 'smriti_only') {
+          targetW = 860;
+          targetH = 720;
+        } else if (mode === 'mirchi_only') {
+          targetW = flap ? 1240 : 960;
+          targetH = flap ? 780 : 740;
+        } else {
+          targetW = flap ? 1380 : 1220;
+          targetH = flap ? 800 : 750;
+        }
+      } else {
+        if (mode === 'smriti_only') {
+          targetW = 660;
+          targetH = 560;
+        } else if (mode === 'mirchi_only') {
+          targetW = flap ? 1050 : 680;
+          targetH = flap ? 650 : 575;
+        } else if (mode === 'mirchi_smriti') {
+          targetW = 1040;
+          targetH = flap ? 650 : 590;
+        }
+      }
+      try {
+        window.webkit.messageHandlers.mirchiNative.postMessage({
+          action: 'setPopoverSize',
+          width: targetW,
+          height: targetH,
+          maxScreen: false,
+        });
+      } catch (_) {}
+    };
+
+    window.showMirchiBannerToast = function (text) {
+      const t = document.getElementById('mir-global-toast');
+      if (!t) return;
+      t.textContent = text;
+      t.classList.add('is-open');
+      clearTimeout(window._mirToastT);
+      window._mirToastT = setTimeout(() => t.classList.remove('is-open'), 3800);
+    };
+
+    window.applyMirchiLayout = function (appMode, _unusedView, persistServer) {
+      if (appMode && ['mirchi_only', 'mirchi_smriti', 'smriti_only'].includes(appMode)) {
+        window.MirchiAppState.appMode = appMode;
+      }
+      const mode = window.MirchiAppState.appMode;
+
+      try {
+        if (!location.search.includes('mode=')) {
+          localStorage.setItem('mirchi.appMode.v92', mode);
+        }
+      } catch (_) {}
+
+      document.querySelectorAll('[data-app-mode]').forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-app-mode') === mode);
+      });
+
+      const stage = document.getElementById('mir-stage');
+      const radarEl = document.getElementById('page-mirchi-radar');
+      const smritiPane = document.getElementById('mir-smriti-pane');
+
+      stage.classList.remove('view-split');
+      if (mode === 'mirchi_only') {
+        radarEl.style.display = 'block';
+        smritiPane.classList.remove('is-visible');
+        window.currentPage = 'mirchi';
+      } else if (mode === 'mirchi_smriti') {
+        stage.classList.add('view-split');
+        radarEl.style.display = 'block';
+        smritiPane.classList.add('is-visible');
+        window.currentPage = 'mirchi';
+        if (window.loadNativeSmriti) window.loadNativeSmriti(false);
+      } else {
+        radarEl.style.display = 'none';
+        smritiPane.classList.add('is-visible');
+        window.currentPage = 'smriti';
+        if (window.loadNativeSmriti) window.loadNativeSmriti(false);
+      }
+
+      window.syncNativePopoverDimensions();
+
+      if (persistServer && !location.search.includes('sticky=1')) {
+        fetch('/api/mode', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ app_mode: mode }),
+        }).catch(() => {});
+      }
+      if (mode !== 'smriti_only' && window.loadMirchiRadar) {
+        window.loadMirchiRadar(false);
+      }
+    };
+
+    window.updateSmritiBadgeFromSummary = function (summary) {
+      if (!summary) return;
+      window.MirchiAppState.pinnedThreads = summary.pinned_threads || {};
+      const cEl = document.getElementById('mir-smriti-count');
+      if (cEl) cEl.textContent = String(summary.open_tasks || 0);
+    };
+
+    (function initLocalThemeAndSetup() {
+      const saved = localStorage.getItem('ruby-theme-mode-v1') || 'light';
+      document.documentElement.setAttribute('data-ruby-theme', saved);
+
+      document.querySelectorAll('[data-app-mode]').forEach((btn) => {
+        btn.onclick = () => window.applyMirchiLayout(btn.getAttribute('data-app-mode'), null, true);
+      });
+
+      document.getElementById('mir-size-btn').onclick = function () {
+        const cur = window.MirchiAppState.sizePreset || 'compact';
+        const order = ['compact', 'large', 'max'];
+        const next = order[(order.indexOf(cur) + 1) % order.length] || 'compact';
+        window.setMirchiSizePreset(next);
+      };
+
+      document.getElementById('mir-window-btn').onclick = function () {
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.mirchiNative) {
+          window.webkit.messageHandlers.mirchiNative.postMessage({ action: 'toggleResizableWindow' });
+        } else {
+          window.open(window.location.origin + '/?window=1', 'MirchiDesktopWindow', 'width=1280,height=820,resizable=yes');
+        }
+      };
+
+      // Bottom-right corner drag-to-resize grip for the native macOS popover!
+      const grip = document.getElementById('mir-resize-grip');
+      if (grip) {
+        grip.ondblclick = () => window.setMirchiSizePreset('compact');
+        grip.onmousedown = function (ev) {
+          ev.preventDefault();
+          const startScreenX = ev.screenX;
+          const startScreenY = ev.screenY;
+          const startW = window.innerWidth;
+          const startH = window.innerHeight;
+          const onMove = (mev) => {
+            // Note: because the menu-bar popover sits near the right edge of the screen, dragging either right OR left/down adjusts cleanly
+            const dx = mev.screenX - startScreenX;
+            const dy = mev.screenY - startScreenY;
+            const nextW = Math.max(580, Math.round(startW + (Math.abs(dx) > 4 ? (dx < 0 && startScreenX > window.screen.availWidth * 0.75 ? -dx : dx) : 0)));
+            const nextH = Math.max(480, Math.round(startH + dy));
+            window.MirchiAppState.sizePreset = 'custom';
+            window.MirchiAppState.customW = nextW;
+            window.MirchiAppState.customH = nextH;
+            window.syncNativePopoverDimensions();
+          };
+          const onUp = () => {
+            window.removeEventListener('mousemove', onMove);
+            window.removeEventListener('mouseup', onUp);
+            if (window.MirchiAppState.sizePreset === 'custom') {
+              try {
+                localStorage.setItem('mirchi.sizePreset.v1', 'custom');
+                localStorage.setItem('mirchi.customW.v1', String(window.MirchiAppState.customW));
+                localStorage.setItem('mirchi.customH.v1', String(window.MirchiAppState.customH));
+              } catch (_) {}
+            }
+          };
+          window.addEventListener('mousemove', onMove);
+          window.addEventListener('mouseup', onUp);
+        };
+      }
+
+      window.addEventListener('resize', () => {
+        document.body.classList.toggle('is-wide-surface', (window.MirchiAppState.sizePreset === 'max') || window.innerWidth >= 1220);
+      });
+
+      document.getElementById('mir-float-smriti-btn').onclick = function () {
+        if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.mirchiNative) {
+          window.webkit.messageHandlers.mirchiNative.postMessage({ action: 'toggleFloatingSmriti' });
+        } else {
+          window.open('/?mode=smriti_only&sticky=1', 'SmritiFloatingSticky', 'width=680,height=560,menubar=no,toolbar=no,location=no');
+        }
+      };
+
+      document.getElementById('mir-theme-btn').onclick = function () {
+        const cur = document.documentElement.getAttribute('data-ruby-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-ruby-theme', cur);
+        localStorage.setItem('ruby-theme-mode-v1', cur);
+        if (window.MirchiAppState.appMode !== 'smriti_only' && window.loadMirchiRadar) window.loadMirchiRadar(false);
+        if (window.MirchiAppState.appMode !== 'mirchi_only' && window.loadNativeSmriti) window.loadNativeSmriti(false);
+      };
+
+      document.getElementById('mir-guide-btn').onclick = function () {
+        window.open('/guide', '_blank');
+      };
+
+      document.getElementById('mir-deck-btn').onclick = function () {
+        window.open('/deck', '_blank');
+      };
+
+      document.getElementById('mir-browser-btn').onclick = function () {
+        window.open(window.location.origin + '/', '_blank');
+      };
+
+      window.openMirchiSetupModal = async function (forceRequired, focusSection) {
+        const existing = document.getElementById('mir-setup-backdrop');
+        if (existing) existing.remove();
+
+        let cfg = {
+          team_handles: [],
+          leadership_handles: [],
+          peer_handles: [],
+          ignored_people_handles: [],
+          org_discovery_depth: 1,
+          monitored_channels: ['ALL'],
+          team_group_keywords: [],
+          jira_base_url: '',
+          scan_interval_hours: 3,
+        };
+        let onboarded = false;
+        let rndConnected = false;
+        let gmailConnected = false;
+        let repoDir = '~/mirchi';
+        let srvPort = 19477;
+        try {
+          const r = await fetch('/api/settings');
+          const j = await r.json();
+          cfg = Object.assign(cfg, j.config || {});
+          onboarded = Boolean(j.onboarded);
+          rndConnected = Boolean(j.rnd_connected);
+          gmailConnected = Boolean(j.gmail_connected);
+          if (j.repo_dir) repoDir = String(j.repo_dir);
+          if (j.port) srvPort = Number(j.port) || 19477;
+        } catch (_) {}
+
+        let currentDepth = Number(cfg.org_discovery_depth || 1) >= 2 ? 2 : 1;
+        let discoveredMeta = { team: {}, lead: {}, peer: {} };
+        let stagedCandidates = { team: [], lead: [], peer: [] };
+
+        function escHtml(s) {
+          return String(s == null ? '' : s)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+        }
+
+        function parseRawTokens(rawStr) {
+          return String(rawStr || '')
+            .split(/[,;\n\r]+/)
+            .map((x) => x.trim().replace(/^@/, ''))
+            .filter(Boolean);
+        }
+
+        function normKey(tok) {
+          const s = String(tok || '').trim().replace(/^@/, '');
+          if (s.includes('@')) return s.split('@')[0].toLowerCase();
+          return s.toLowerCase();
+        }
+
+        // Clean any legacy overlap where an ignored handle was still sitting in an active list
+        const initialIgnored = new Set((cfg.ignored_people_handles || []).map(normKey));
+        cfg.team_handles = (cfg.team_handles || []).filter((x) => !initialIgnored.has(normKey(x)));
+        cfg.leadership_handles = (cfg.leadership_handles || []).filter((x) => !initialIgnored.has(normKey(x)));
+        cfg.peer_handles = (cfg.peer_handles || []).filter((x) => !initialIgnored.has(normKey(x)));
+        // Migrate accidental "all" typed in Team Group Aliases -> Channels to Monitor = ALL
+        if (Array.isArray(cfg.team_group_keywords) && cfg.team_group_keywords.some((x) => String(x || '').trim().toLowerCase() === 'all')) {
+          cfg.monitored_channels = ['ALL'];
+          cfg.team_group_keywords = cfg.team_group_keywords.filter((x) => String(x || '').trim().toLowerCase() !== 'all');
+        }
+        const initialChannels = Array.isArray(cfg.monitored_channels) && cfg.monitored_channels.length
+          ? cfg.monitored_channels
+          : ['ALL'];
+
+        const bd = document.createElement('div');
+        bd.id = 'mir-setup-backdrop';
+        bd.className = 'mir-modal-backdrop';
+        bd.innerHTML = `
+          <div class="mir-modal">
+            <div class="mir-modal-head">
+              <div>
+                <h3 style="margin:0 0 3px;font-size:15.5px;">🌶️ Mirchi · Local Keychain &amp; Org Auto-Discovery</h3>
+                <div style="font-size:10.5px;opacity:0.74;font-style:italic;">Scoville-graded Slack &amp; email · Accepts @handles, emails (name@company.com), and Slack IDs (U.../W...).</div>
+              </div>
+              <button type="button" class="mir-modal-close" id="mir-setup-x" title="Close (Esc or click outside)">✕</button>
+            </div>
+            <p style="margin:0 0 10px;font-size:11.5px;opacity:0.84;line-height:1.45;">
+              <b>Zero-Trust Guarantee:</b> Your Slack token stays strictly inside your Mac's <b>Login Keychain</b> (<code>app.mirchi.slack-token</code>) on <code>127.0.0.1</code>. Native <code>⌘C</code> / <code>⌘V</code> paste + 1-click Paste buttons work in every field.
+            </p>
+            ${!onboarded ? `
+            <div class="mir-howto">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:3px;">
+                <b>Don't have a Slack <code>xoxp-</code> token yet? (Takes 45 seconds):</b>
+                <button type="button" class="mir-mini-btn" id="mir-copy-manifest-btn" style="border-color:#7c3aed;color:#6d28d9;font-weight:700;">📋 Copy slack-app-manifest.yaml</button>
+              </div>
+              1. Open <code>https://api.slack.com/apps</code> &rarr; <b>Create New App</b> &rarr; <b>From an app manifest</b>.<br/>
+              2. Switch to the <b>YAML</b> tab, click <b>📋 Copy slack-app-manifest.yaml</b> above &amp; paste &rarr; click <b>Install to Workspace</b>.<br/>
+              3. Copy the <b>User OAuth Token (<code>xoxp-...</code>)</b> and paste it below.
+            </div>
+            ` : `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;padding:6px 10px;border:1px solid rgba(124,58,237,0.25);border-radius:8px;background:rgba(124,58,237,0.05);font-size:11px;">
+              <span>Need the Slack App Manifest YAML for a 2nd workspace or a colleague?</span>
+              <button type="button" class="mir-mini-btn" id="mir-copy-manifest-btn" style="border-color:#7c3aed;color:#6d28d9;font-weight:700;">📋 Copy slack-app-manifest.yaml</button>
+            </div>
+            `}
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="mir-field">
+                <div class="mir-field-head">
+                  <label>1a. Primary Slack Token (<code>xoxp-...</code>) ${onboarded ? '<span style="color:#2c7d63;">(✓ Keychain)</span>' : ''}</label>
+                  <button type="button" class="mir-mini-btn" data-paste-target="mir-tok-input" title="Paste from clipboard">📋 Paste</button>
+                </div>
+                <input type="password" id="mir-tok-input" placeholder="${onboarded ? '•••••••••••••••• (Global)' : 'xoxp-...'}" autocomplete="off" />
+              </div>
+              <div class="mir-field">
+                <div class="mir-field-head">
+                  <label>1b. RND Workspace Token (optional) ${rndConnected ? '<span style="color:#2c7d63;">(✓ Keychain)</span>' : ''}</label>
+                  <button type="button" class="mir-mini-btn" data-paste-target="mir-rnd-tok-input" title="Paste secondary RND workspace token">📋 Paste</button>
+                </div>
+                <input type="password" id="mir-rnd-tok-input" placeholder="${rndConnected ? '•••••••••••••••• (RND)' : 'xoxp-... (secondary-rnd)'}" autocomplete="off" />
+              </div>
+            </div>
+
+            <!-- Auto-Discover Org Hierarchy & Team Bar -->
+            <div class="mir-discover-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                <div>
+                  <b style="font-size:12px;">✨ Auto-Discover Org Chain, Peers &amp; Team</b>
+                  <div style="font-size:10.5px;opacity:0.78;">Scans Slack profile hierarchy &amp; org chart &rarr; review candidates with <b><code>+</code></b> (Add) or <b><code>✕</code></b> (Exclude).</div>
+                </div>
+                <div class="mir-depth-seg" role="group" aria-label="Upward Manager Depth">
+                  <button type="button" class="mir-mini-btn ${currentDepth === 1 ? 'is-active' : ''}" data-org-depth="1" style="border:none;" title="Depth 1: Your 1-up Line Manager + Partner Directors + Your Peers">Depth 1 · Line Mgr</button>
+                  <button type="button" class="mir-mini-btn ${currentDepth === 2 ? 'is-active' : ''}" data-org-depth="2" style="border:none;" title="Depth 2: Line Manager + Skip-Level Boss's Boss + Boss's Peers">Depth 2 · Boss + Boss's Boss &amp; Peers</button>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap;">
+                <input type="text" id="mir-seed-identity" placeholder="Your handle / email / Slack ID (optional override)" value="${escHtml(cfg.owner_email || cfg.owner_handle || '')}" style="flex:1;min-width:165px;padding:4px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:11px;background:transparent;color:inherit;" />
+                <button type="button" class="mir-mini-btn" id="mir-btn-discover-all" style="border-color:#dc2626;color:#b91c1c;font-weight:700;">⚡ Scan Org &amp; Peers (Depth <span id="mir-depth-lbl">${currentDepth}</span>)</button>
+                <button type="button" class="mir-mini-btn" id="mir-btn-scan-team">👥 Scan Team</button>
+                <button type="button" class="mir-mini-btn" id="mir-btn-resolve-ids" title="Convert any pasted emails or U.../W... Slack IDs into clean @handles">🔄 Resolve Emails/IDs</button>
+              </div>
+              <div id="mir-discover-status" style="font-size:10.5px;margin-top:5px;color:#2c7d63;display:none;"></div>
+              <div class="mir-cand-box" id="mir-cand-box"></div>
+            </div>
+
+            <div class="mir-field">
+              <div class="mir-field-head">
+                <label>2. Direct Reports / Team (handles, emails, or Slack IDs — click <code>✕</code> on any chip to remove &amp; exclude)</label>
+                <button type="button" class="mir-mini-btn" data-paste-target="mir-team-input" data-paste-append="1">📋 Paste</button>
+              </div>
+              <textarea id="mir-team-input" rows="2" placeholder="e.g. alice, bob@company.com, U04ABCD12">${escHtml((cfg.team_handles || []).join(', '))}</textarea>
+              <div class="mir-chip-tray" id="mir-team-chips"></div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="mir-field">
+                <div class="mir-field-head">
+                  <label>3a. Boss / Leadership (◆ Exec)</label>
+                  <button type="button" class="mir-mini-btn" data-paste-target="mir-lead-input" data-paste-append="1">📋 Paste</button>
+                </div>
+                <input type="text" id="mir-lead-input" placeholder="handle, email, or U... ID" value="${escHtml((cfg.leadership_handles || []).join(', '))}" />
+                <div class="mir-chip-tray" id="mir-lead-chips"></div>
+              </div>
+              <div class="mir-field">
+                <div class="mir-field-head">
+                  <label>3b. Peer / Partner Leads (◇ Peer)</label>
+                  <button type="button" class="mir-mini-btn" data-paste-target="mir-peer-input" data-paste-append="1">📋 Paste</button>
+                </div>
+                <input type="text" id="mir-peer-input" placeholder="handle, email, or U... ID" value="${escHtml((cfg.peer_handles || []).join(', '))}" />
+                <div class="mir-chip-tray" id="mir-peer-chips"></div>
+              </div>
+            </div>
+
+            <div class="mir-field" style="margin-top:-2px;">
+              <div class="mir-field-head">
+                <label>3c. Excluded / Ignored People (hidden from Auto-Scan &amp; Radar Alerts — click <code>✕</code> to un-ignore)</label>
+                <button type="button" class="mir-mini-btn" id="mir-clear-ignored-btn" style="font-size:10px;">Clear Excluded</button>
+              </div>
+              <input type="text" id="mir-ignore-input" placeholder="Excluded handles / emails / Slack IDs…" value="${escHtml((cfg.ignored_people_handles || []).join(', '))}" />
+              <div class="mir-chip-tray" id="mir-ignore-chips"></div>
+            </div>
+
+            <div style="margin:-2px 0 11px;font-size:10.5px;">
+              <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;font-weight:700;">
+                <input type="checkbox" id="mir-leads-peers-only" ${cfg.leads_and_peers_only ? 'checked' : ''} />
+                Scan ONLY messages from my Leads &amp; Peers (◆ Exec / ◇ Peer — mark RED whenever they tag or DM me with a request/question)
+              </label>
+            </div>
+            <div class="mir-field">
+              <div class="mir-field-head">
+                <label>4a. Channels to Monitor (<code>ALL</code> = wherever you're pinged/tagged, or comma-separated <code>#channel</code> names)</label>
+                <div style="display:inline-flex;gap:4px;">
+                  <button type="button" class="mir-mini-btn" id="mir-chan-set-all" title="Monitor ALL channels wherever you are @pinged or tagged">🌐 ALL (Wherever Pinged)</button>
+                  <button type="button" class="mir-mini-btn" data-paste-target="mir-channels-input" data-paste-append="1">📋 Paste</button>
+                </div>
+              </div>
+              <input type="text" id="mir-channels-input" placeholder="ALL  — or —  #core-qa, #release-war-room, #help-platform" value="${escHtml(initialChannels.join(', '))}" />
+              <div class="mir-chip-tray" id="mir-channels-chips"></div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:10px;">
+              <div class="mir-field">
+                <label>4b. Team Group Aliases (optional)</label>
+                <input type="text" id="mir-group-input" placeholder="e.g. @core-qa, qa sign-off" value="${escHtml((cfg.team_group_keywords || []).join(', '))}" />
+              </div>
+              <div class="mir-field">
+                <label>5. Scan Interval (Hours)</label>
+                <input type="number" id="mir-interval-input" min="1" max="24" value="${cfg.scan_interval_hours || 3}" />
+              </div>
+            </div>
+            <div class="mir-field">
+              <label>6. Issue Tracker Base URL (optional — makes ticket chips like PROJ-123 clickable)</label>
+              <input type="url" id="mir-jira-input" placeholder="https://jira.yourcompany.com" value="${escHtml(cfg.jira_base_url || '')}" />
+            </div>
+            <div class="mir-howto" style="margin-top:6px;">
+              <b>7. Weekday Auto-Peek &amp; Call-Safe Scoville Chili Schedule</b>
+              <div style="display:grid;grid-template-columns:1.4fr 0.9fr;gap:8px;margin-top:6px;">
+                <div>
+                  <label style="font-size:10.5px;font-weight:700;display:block;margin-bottom:3px;">Active Windows (24h, comma-sep)</label>
+                  <input type="text" id="mir-windows-input" value="${escHtml(cfg.active_windows || '10:00-16:00,19:00-22:00')}" style="width:100%;padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;font-family:inherit;font-size:11px;background:transparent;color:inherit;" />
+                </div>
+                <div>
+                  <label style="font-size:10.5px;font-weight:700;display:block;margin-bottom:3px;">Auto-Peek Every (min)</label>
+                  <input type="number" id="mir-autopop-mins" min="10" max="360" value="${cfg.auto_popup_interval_minutes || 60}" style="width:100%;padding:5px 8px;border:1px solid #cbd5e1;border-radius:6px;font-family:inherit;font-size:11px;background:transparent;color:inherit;" />
+                </div>
+              </div>
+              <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:7px;font-size:10.5px;">
+                <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                  <input type="checkbox" id="mir-autopop-on" ${cfg.auto_popup_enabled !== false ? 'checked' : ''} /> Auto-appear in active windows
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                  <input type="checkbox" id="mir-weekdays-only" ${cfg.weekdays_only !== false ? 'checked' : ''} /> Weekdays (Mon–Fri) only
+                </label>
+                <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+                  <input type="checkbox" id="mir-zoom-guard" ${cfg.defer_on_zoom_or_mic !== false ? 'checked' : ''} /> Pause during Zoom / Mic calls
+                </label>
+              </div>
+            </div>
+
+            <details class="mir-uninst-card" id="mir-email-llm-details" style="margin-bottom:8px;">
+              <summary>
+                <span>✉️ 8. Optional Gmail Scan (${gmailConnected ? '<b style="color:#2c7d63;">✓ Connected via ~/.gmail-mcp</b>' : 'Not configured yet'}) · Zero-LLM Proof &amp; Claude Code / IDE Q&amp;A</span>
+                <span style="font-size:10px;opacity:0.68;font-weight:600;">Click to expand ▾</span>
+              </summary>
+              <div style="margin-top:6px;line-height:1.48;font-size:11px;opacity:0.92;">
+                <b>⚖️ Architecture &amp; LLM Verification — Zero Cloud LLMs ($0.00):</b><br/>
+                • <b>How <code>RED / YEL / GRN / BLU</code> is judged:</b> <code>run_two_person_council()</code> (<code>mirchi_engine.py:1160</code>) is a 100% deterministic local Python policy engine (<i>Seat 1 Advocate</i> vs. <i>Seat 2 Skeptic</i>) — <b>zero calls</b> to OpenAI, Anthropic, Gemini, Vertex, or AI gateways, and zero Slack/email bodies ever sent to a model vendor.<br/>
+                • <b>Do I need LLM API keys?</b> <b>No!</b> Zero LLM keys are needed or read. Only your personal Slack <code>xoxp-...</code> in macOS Login Keychain (<code>app.mirchi.slack-token</code>) + optional local Gmail OAuth in <code>~/.gmail-mcp/</code>.<br/>
+                • <b>Using Claude Code, Cursor, IDEX, or Gemini CLI?</b> Open the repo and say <i>"Onboard me to Mirchi"</i> — <code>CLAUDE.md</code> / <code>AGENTS.md</code> guides your IDE agent to configure non-secret handles locally without ever touching your Keychain token.<br/><br/>
+                <b>✉️ How Gmail Scan Works (${gmailConnected ? 'Active — sweeps every 3h' : '2-Minute One-Time Setup'}):</b><br/>
+                • If <code>~/.gmail-mcp/gcp-oauth.keys.json</code> + <code>credentials.json</code> exist (standard Claude/IDEX Gmail MCP), Mirchi auto-detects them with zero extra setup.<br/>
+                • Fresh Mac: create a Desktop OAuth client (Gmail API) in Google Cloud Console &rarr; save to <code>~/.gmail-mcp/gcp-oauth.keys.json</code> &rarr; run <code>npx -y @gongrzhe/server-gmail-autoauth-mcp auth</code> once.<br/>
+                • Grading: personal <code>To:</code> asks &amp; active back-and-forth threads &rarr; <b>RED</b> · teammate replied &rarr; <b>GRN</b> · 1:1 promises &rarr; <b>YEL ⏰</b> · mass <code>To:</code> (&ge;6), <code>Cc:</code>, ServiceNow/Workday blasts &rarr; <b>BLU</b>.
+              </div>
+            </details>
+
+            <details class="mir-uninst-card" id="mir-uninstall-details" ${focusSection === 'uninstall' ? 'open' : ''}>
+              <summary>
+                <span>🧹 9. Clean Uninstall &amp; Zero-Footprint Confirmation Commands</span>
+                <span style="font-size:10px;opacity:0.68;font-weight:600;">Click to expand ▾</span>
+              </summary>
+              <div style="margin-top:6px;line-height:1.45;opacity:0.86;">
+                Mirchi installs <b>zero kernel extensions</b> and <b>zero root daemons</b> — only two user LaunchAgents (<code>app.mirchi.server</code> &amp; <code>app.mirchi.bar</code>), your macOS Login Keychain item (<code>app.mirchi.slack-token</code>), and <code>~/.mirchi</code>. Uninstalling also pauses any local watchdog so Mirchi stays off until you run <code>--apply</code> again.
+              </div>
+              <div class="mir-cmd-row">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <b>Option A — Stop &amp; Remove Menu-Bar App (Keep Keychain &amp; Smriti Notes)</b>
+                  <button type="button" class="mir-mini-btn" data-copy-cmd="cd &quot;${escHtml(repoDir)}&quot; && ./install-mirchi-bar.sh --uninstall">📋 Copy</button>
+                </div>
+                <pre class="mir-cmd-pre">cd "${escHtml(repoDir)}" &amp;&amp; ./install-mirchi-bar.sh --uninstall</pre>
+              </div>
+              <div class="mir-cmd-row">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <b>Option B — Full Factory Wipe (Remove App + Keychain Token + <code>~/.mirchi</code>)</b>
+                  <button type="button" class="mir-mini-btn" data-copy-cmd="cd &quot;${escHtml(repoDir)}&quot; && ./install-mirchi-bar.sh --uninstall --purge">📋 Copy</button>
+                </div>
+                <pre class="mir-cmd-pre">cd "${escHtml(repoDir)}" &amp;&amp; ./install-mirchi-bar.sh --uninstall --purge</pre>
+              </div>
+              <div class="mir-cmd-row">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                  <b>Option C — 5-Point Zero-Footprint Confirmation Audit (Verify Nothing Running)</b>
+                  <button type="button" class="mir-mini-btn" data-copy-cmd="cd &quot;${escHtml(repoDir)}&quot; && ./install-mirchi-bar.sh --verify && lsof -nP -iTCP:${srvPort} -sTCP:LISTEN || echo &quot;Confirmed: port ${srvPort} closed &amp; zero Mirchi processes&quot;">📋 Copy</button>
+                </div>
+                <pre class="mir-cmd-pre">cd "${escHtml(repoDir)}" &amp;&amp; ./install-mirchi-bar.sh --verify
+# Independent raw macOS checks (LaunchAgents, PIDs, port :${srvPort}, Keychain):
+launchctl list | grep mirchi || echo "0 LaunchAgents"
+pgrep -fl "MirchiBar|mirchi_server" || echo "0 Processes"
+lsof -nP -iTCP:${srvPort} -sTCP:LISTEN || echo "Port ${srvPort} CLOSED"
+security find-generic-password -a "$USER" -s "app.mirchi.slack-token" >/dev/null 2>&amp;1 &amp;&amp; echo "Keychain: PRESENT" || echo "Keychain: REMOVED"</pre>
+              </div>
+            </details>
+
+            <div id="mir-setup-err" style="color:#b8424a;font-size:12px;margin-top:8px;margin-bottom:6px;"></div>
+            <div class="mir-modal-foot">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="sr-btn" id="mir-setup-smriti-only">Use ☀ Smriti Only</button>
+                <button type="button" class="sr-btn" id="mir-setup-open-guide" title="Open Light-Theme User Guide &amp; PDF">📖 User Guide &amp; PDF</button>
+                <button type="button" class="sr-btn" id="mir-setup-open-deck" title="Open Step-by-Step Big Splash Demo Presentation">🎬 Demo Deck</button>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="button" class="sr-btn" id="mir-setup-cancel">Close</button>
+                <button type="button" class="sr-btn sr-btn-primary" id="mir-setup-save">Save to Keychain &amp; Scan</button>
+              </div>
+            </div>
+          </div>
+        `;
+        document.body.appendChild(bd);
+
+        const teamInput = bd.querySelector('#mir-team-input');
+        const leadInput = bd.querySelector('#mir-lead-input');
+        const peerInput = bd.querySelector('#mir-peer-input');
+        const ignoreInput = bd.querySelector('#mir-ignore-input');
+        const channelsInput = bd.querySelector('#mir-channels-input');
+        const chanAllBtn = bd.querySelector('#mir-chan-set-all');
+        const statusEl = bd.querySelector('#mir-discover-status');
+        const candBox = bd.querySelector('#mir-cand-box');
+
+        function parseChannelTokens(rawStr) {
+          const parts = String(rawStr || '')
+            .split(/[,;\n\r]+/)
+            .map((x) => x.trim())
+            .filter(Boolean);
+          if (!parts.length) return ['ALL'];
+          for (const p of parts) {
+            const lo = p.replace(/^#/, '').trim().toLowerCase();
+            if (lo === 'all' || lo === '*') return ['ALL'];
+          }
+          const seen = new Set();
+          const out = [];
+          parts.forEach((p) => {
+            const clean = p.replace(/^#+/, '').trim().toLowerCase();
+            if (!clean) return;
+            const ch = '#' + clean;
+            if (!seen.has(ch)) {
+              seen.add(ch);
+              out.push(ch);
+            }
+          });
+          return out.length ? out : ['ALL'];
+        }
+
+        function renderChannelChips() {
+          const tray = bd.querySelector('#mir-channels-chips');
+          if (!tray || !channelsInput) return;
+          const chans = parseChannelTokens(channelsInput.value);
+          const isAll = chans.length === 1 && chans[0] === 'ALL';
+          if (chanAllBtn) chanAllBtn.classList.toggle('is-active', isAll);
+          if (isAll) {
+            tray.innerHTML = `<span class="mir-person-chip" title="Monitors DMs, Group Chats, and ANY channel across Slack wherever you are @pinged or tagged">🌐 ALL Channels (Wherever Pinged / Tagged)</span>`;
+            return;
+          }
+          tray.innerHTML = chans.map((ch) => `
+            <span class="mir-person-chip" title="Monitoring ${escHtml(ch)} — click ✕ to remove">
+              <span>${escHtml(ch)}</span>
+              <button type="button" class="mir-chip-act is-remove" data-remove-chan="${escHtml(ch)}" title="Remove ${escHtml(ch)}">✕</button>
+            </span>
+          `).join('');
+          tray.querySelectorAll('[data-remove-chan]').forEach((btn) => {
+            btn.onclick = () => {
+              const target = btn.getAttribute('data-remove-chan');
+              const rem = chans.filter((c) => c !== target);
+              channelsInput.value = rem.length ? rem.join(', ') : 'ALL';
+              renderChannelChips();
+            };
+          });
+        }
+
+        if (channelsInput) {
+          channelsInput.addEventListener('input', renderChannelChips);
+          channelsInput.addEventListener('blur', () => {
+            channelsInput.value = parseChannelTokens(channelsInput.value).join(', ');
+            renderChannelChips();
+          });
+        }
+        if (chanAllBtn) {
+          chanAllBtn.onclick = () => {
+            channelsInput.value = 'ALL';
+            renderChannelChips();
+          };
+        }
+        renderChannelChips();
+
+        function addTokenToInput(inputEl, rawHandle) {
+          const k = normKey(rawHandle);
+          if (!k) return;
+          const cur = parseRawTokens(inputEl.value);
+          if (!cur.some((x) => normKey(x) === k)) {
+            cur.push(rawHandle.replace(/^@/, ''));
+            inputEl.value = cur.join(', ');
+          }
+        }
+
+        function removeTokenFromInput(inputEl, targetKey) {
+          const cur = parseRawTokens(inputEl.value).filter((x) => normKey(x) !== targetKey);
+          inputEl.value = cur.join(', ');
+        }
+
+        function renderStagedCandidates() {
+          if (!candBox) return;
+          const activeSet = new Set([
+            ...parseRawTokens(teamInput.value).map(normKey),
+            ...parseRawTokens(leadInput.value).map(normKey),
+            ...parseRawTokens(peerInput.value).map(normKey),
+          ]);
+          const ignoredSet = new Set(parseRawTokens(ignoreInput.value).map(normKey));
+
+          const sections = [
+            { key: 'lead', title: '◆ Discovered Boss / Leadership', list: stagedCandidates.lead, target: leadInput, meta: discoveredMeta.lead },
+            { key: 'peer', title: '◇ Discovered Peer / Partner Leads', list: stagedCandidates.peer, target: peerInput, meta: discoveredMeta.peer },
+            { key: 'team', title: '👥 Discovered Direct Reports / Team', list: stagedCandidates.team, target: teamInput, meta: discoveredMeta.team },
+          ];
+
+          let totalPending = 0;
+          let html = '';
+          sections.forEach((sec) => {
+            const pending = (sec.list || []).filter((it) => {
+              const k = normKey(it.handle);
+              return k && !activeSet.has(k) && !ignoredSet.has(k);
+            });
+            if (!pending.length) return;
+            totalPending += pending.length;
+            html += `
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;">
+                <span class="mir-cand-group-lbl" style="margin:0;">${sec.title} (${pending.length})</span>
+                <button type="button" class="mir-mini-btn" data-cand-add-all="${sec.key}" style="padding:1px 6px;font-size:10px;">+ Add All ${pending.length}</button>
+              </div>
+              <div class="mir-chip-tray" style="max-height:110px;">
+                ${pending.map((it) => {
+                  const k = normKey(it.handle);
+                  const lbl = it.name && it.name.toLowerCase() !== k ? `${it.name} (@${k})` : `@${k}`;
+                  const rel = it.relation ? `<span class="mir-chip-rel">· ${escHtml(it.relation)}</span>` : '';
+                  const tip = [it.title, it.email].filter(Boolean).join(' · ');
+                  return `
+                    <span class="mir-person-chip is-candidate" title="${escHtml(tip)}">
+                      <span>${escHtml(lbl)}</span>${rel}
+                      <button type="button" class="mir-chip-act is-add" data-cand-add="${sec.key}" data-cand-key="${escHtml(k)}" title="Add @${escHtml(k)}">+</button>
+                      <button type="button" class="mir-chip-act is-remove" data-cand-exc="${sec.key}" data-cand-key="${escHtml(k)}" title="Exclude / Ignore @${escHtml(k)}">✕</button>
+                    </span>
+                  `;
+                }).join('')}
+              </div>
+            `;
+          });
+
+          if (!totalPending) {
+            candBox.classList.remove('is-open');
+            candBox.innerHTML = '';
+            return;
+          }
+
+          candBox.classList.add('is-open');
+          candBox.innerHTML = `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px;">
+              <span style="font-size:10.5px;font-weight:700;">Review Discovered Suggestions (${totalPending}) — click <code>+</code> to add or <code>✕</code> to exclude:</span>
+              <button type="button" class="mir-mini-btn" id="mir-cand-dismiss" style="padding:1px 6px;font-size:10px;">Dismiss</button>
+            </div>
+            ${html}
+          `;
+
+          const dismissBtn = candBox.querySelector('#mir-cand-dismiss');
+          if (dismissBtn) {
+            dismissBtn.onclick = () => {
+              stagedCandidates = { team: [], lead: [], peer: [] };
+              renderStagedCandidates();
+            };
+          }
+
+          candBox.querySelectorAll('[data-cand-add-all]').forEach((btn) => {
+            btn.onclick = () => {
+              const sk = btn.getAttribute('data-cand-add-all');
+              const sec = sections.find((s) => s.key === sk);
+              if (!sec) return;
+              (sec.list || []).forEach((it) => {
+                const k = normKey(it.handle);
+                if (k && !ignoredSet.has(k)) {
+                  sec.meta[k] = it;
+                  addTokenToInput(sec.target, it.handle);
+                }
+              });
+              renderInteractiveChips();
+              renderStagedCandidates();
+            };
+          });
+
+          candBox.querySelectorAll('[data-cand-add]').forEach((btn) => {
+            btn.onclick = () => {
+              const sk = btn.getAttribute('data-cand-add');
+              const k = btn.getAttribute('data-cand-key');
+              const sec = sections.find((s) => s.key === sk);
+              if (!sec || !k) return;
+              const found = (sec.list || []).find((x) => normKey(x.handle) === k);
+              if (found) sec.meta[k] = found;
+              removeTokenFromInput(ignoreInput, k);
+              addTokenToInput(sec.target, k);
+              renderInteractiveChips();
+              renderStagedCandidates();
+            };
+          });
+
+          candBox.querySelectorAll('[data-cand-exc]').forEach((btn) => {
+            btn.onclick = () => {
+              const k = btn.getAttribute('data-cand-key');
+              if (!k) return;
+              addTokenToInput(ignoreInput, k);
+              renderInteractiveChips();
+              renderStagedCandidates();
+            };
+          });
+        }
+
+        function renderInteractiveChips() {
+          const groups = [
+            { key: 'team', input: teamInput, tray: bd.querySelector('#mir-team-chips'), meta: discoveredMeta.team },
+            { key: 'lead', input: leadInput, tray: bd.querySelector('#mir-lead-chips'), meta: discoveredMeta.lead },
+            { key: 'peer', input: peerInput, tray: bd.querySelector('#mir-peer-chips'), meta: discoveredMeta.peer },
+          ];
+          groups.forEach(({ key, input, tray, meta }) => {
+            if (!tray) return;
+            const items = parseRawTokens(input.value);
+            if (!items.length) {
+              tray.innerHTML = '';
+              return;
+            }
+            tray.innerHTML = items.map((rawTok) => {
+              const k = normKey(rawTok);
+              const m = (meta && meta[k]) || {};
+              const label = m.name && m.name.toLowerCase() !== k ? `${m.name} (@${k})` : `@${rawTok}`;
+              const rel = m.relation ? `<span class="mir-chip-rel">· ${escHtml(m.relation)}</span>` : '';
+              const tip = [m.title, m.email, 'Click ✕ to remove & exclude'].filter(Boolean).join(' · ');
+              return `
+                <span class="mir-person-chip" title="${escHtml(tip)}">
+                  <span>${escHtml(label)}</span>${rel}
+                  <button type="button" class="mir-chip-act is-remove" data-remove-bucket="${key}" data-remove-key="${escHtml(k)}" title="Remove @${escHtml(k)} &amp; exclude">✕</button>
+                </span>
+              `;
+            }).join('');
+          });
+
+          // Render clean removable pills for Excluded / Ignored People (3c)
+          const ignTray = bd.querySelector('#mir-ignore-chips');
+          if (ignTray) {
+            const ignItems = parseRawTokens(ignoreInput.value);
+            ignTray.innerHTML = ignItems.map((rawTok) => {
+              const k = normKey(rawTok);
+              return `
+                <span class="mir-person-chip is-muted-pill" title="Excluded from scans — click ✕ to un-ignore">
+                  <span>@${escHtml(rawTok)}</span>
+                  <button type="button" class="mir-chip-act is-remove" data-unignore-key="${escHtml(k)}" title="Un-ignore @${escHtml(k)}">✕</button>
+                </span>
+              `;
+            }).join('');
+          }
+
+          // Clicking ✕ on an active chip IMMEDIATELY removes it from that field & text box (no scratched-out ghost!) and adds to Excluded (3c)
+          bd.querySelectorAll('[data-remove-bucket]').forEach((btn) => {
+            btn.onclick = () => {
+              const bKey = btn.getAttribute('data-remove-bucket');
+              const k = btn.getAttribute('data-remove-key');
+              const grp = groups.find((g) => g.key === bKey);
+              if (!grp || !k) return;
+              removeTokenFromInput(grp.input, k);
+              addTokenToInput(ignoreInput, k);
+              renderInteractiveChips();
+              renderStagedCandidates();
+            };
+          });
+
+          bd.querySelectorAll('[data-unignore-key]').forEach((btn) => {
+            btn.onclick = () => {
+              const k = btn.getAttribute('data-unignore-key');
+              if (!k) return;
+              removeTokenFromInput(ignoreInput, k);
+              renderInteractiveChips();
+              renderStagedCandidates();
+            };
+          });
+        }
+
+        [teamInput, leadInput, peerInput, ignoreInput].forEach((inp) => {
+          inp.addEventListener('input', () => {
+            renderInteractiveChips();
+            renderStagedCandidates();
+          });
+        });
+        renderInteractiveChips();
+
+        bd.querySelector('#mir-clear-ignored-btn').onclick = () => {
+          ignoreInput.value = '';
+          renderInteractiveChips();
+          renderStagedCandidates();
+        };
+
+        // 1-Click Clipboard Paste Helper Buttons (fallback alongside native Cmd+V)
+        bd.querySelectorAll('[data-paste-target]').forEach((pbtn) => {
+          pbtn.onclick = async () => {
+            const targetId = pbtn.getAttribute('data-paste-target');
+            const append = pbtn.getAttribute('data-paste-append') === '1';
+            const el = bd.querySelector('#' + targetId);
+            if (!el) return;
+            el.focus();
+            try {
+              const clip = await navigator.clipboard.readText();
+              if (clip && clip.trim()) {
+                if (el === channelsInput && el.value.trim().toUpperCase() === 'ALL') {
+                  el.value = clip.trim();
+                } else if (append && el.value.trim()) {
+                  el.value = el.value.trim().replace(/,\s*$/, '') + ', ' + clip.trim();
+                } else {
+                  el.value = clip.trim();
+                }
+                if (el === channelsInput) {
+                  el.value = parseChannelTokens(el.value).join(', ');
+                }
+                renderInteractiveChips();
+                renderChannelChips();
+                renderStagedCandidates();
+              }
+            } catch (_) {
+              document.execCommand('paste');
+              renderInteractiveChips();
+              renderChannelChips();
+              renderStagedCandidates();
+            }
+          };
+        });
+
+        // Depth 1 vs Depth 2 Toggle
+        bd.querySelectorAll('[data-org-depth]').forEach((dbtn) => {
+          dbtn.onclick = () => {
+            currentDepth = Number(dbtn.getAttribute('data-org-depth')) === 2 ? 2 : 1;
+            bd.querySelectorAll('[data-org-depth]').forEach((b) => b.classList.toggle('is-active', b === dbtn));
+            const dl = bd.querySelector('#mir-depth-lbl');
+            if (dl) dl.textContent = String(currentDepth);
+          };
+        });
+
+        async function runAutoDiscover(modeOnlyTeam) {
+          statusEl.style.display = 'block';
+          statusEl.style.color = '#2c7d63';
+          statusEl.textContent = modeOnlyTeam
+            ? 'Scanning org graph & Slack workspace for direct reports / team candidates…'
+            : `Scanning Depth ${currentDepth} hierarchy (${currentDepth === 2 ? "Boss + Boss's Boss + Boss's Peers + Team" : '1-Up Line Manager + Peers + Team'})…`;
+          try {
+            const resp = await fetch('/api/org/discover', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                depth: currentDepth,
+                seed_identity: bd.querySelector('#mir-seed-identity').value.trim(),
+                slack_token: bd.querySelector('#mir-tok-input').value.trim(),
+              }),
+            });
+            const d = await resp.json();
+            if (!resp.ok || !d.ok) throw new Error(d.error || ('HTTP ' + resp.status));
+
+            (d.team || []).forEach((it) => { discoveredMeta.team[normKey(it.handle)] = it; });
+            (d.leadership || []).forEach((it) => { discoveredMeta.lead[normKey(it.handle)] = it; });
+            (d.peers || []).forEach((it) => { discoveredMeta.peer[normKey(it.handle)] = it; });
+
+            if (modeOnlyTeam) {
+              stagedCandidates = { team: d.team || [], lead: [], peer: [] };
+            } else {
+              stagedCandidates = {
+                team: d.team || [],
+                lead: d.leadership || [],
+                peer: d.peers || [],
+              };
+            }
+            renderInteractiveChips();
+            renderStagedCandidates();
+            const srcNote = (d.sources || []).length ? ` via ${d.sources.join(' + ')}` : '';
+            statusEl.textContent = `✓ Scan complete${srcNote} — use [+] to add or [✕] to exclude candidates below!`;
+          } catch (err) {
+            statusEl.style.color = '#b8424a';
+            statusEl.textContent = 'Discovery error: ' + err.message;
+          }
+        }
+
+        bd.querySelector('#mir-btn-discover-all').onclick = () => runAutoDiscover(false);
+        bd.querySelector('#mir-btn-scan-team').onclick = () => runAutoDiscover(true);
+
+        bd.querySelector('#mir-btn-resolve-ids').onclick = async () => {
+          statusEl.style.display = 'block';
+          statusEl.style.color = '#2c7d63';
+          statusEl.textContent = 'Resolving emails & Slack IDs (U.../W...) to canonical @handles…';
+          try {
+            const tokVal = bd.querySelector('#mir-tok-input').value.trim();
+            for (const [inp, bucket] of [[teamInput, discoveredMeta.team], [leadInput, discoveredMeta.lead], [peerInput, discoveredMeta.peer], [ignoreInput, {}]]) {
+              if (!inp.value.trim()) continue;
+              const r = await fetch('/api/people/resolve', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ identifiers: inp.value, slack_token: tokVal }),
+              });
+              const j = await r.json();
+              if (r.ok && j.ok) {
+                (j.profiles || []).forEach((p) => { bucket[normKey(p.handle)] = p; });
+                inp.value = (j.handles || []).join(', ');
+              }
+            }
+            renderInteractiveChips();
+            statusEl.textContent = '✓ All emails & Slack User IDs resolved to @handles!';
+          } catch (err) {
+            statusEl.style.color = '#b8424a';
+            statusEl.textContent = 'Resolve error: ' + err.message;
+          }
+        };
+
+        const closeSetupModal = () => {
+          document.removeEventListener('keydown', onSetupEsc, true);
+          if (bd.parentNode) bd.remove();
+        };
+        const onSetupEsc = (ev) => {
+          if (ev.key === 'Escape') {
+            ev.preventDefault();
+            ev.stopPropagation();
+            closeSetupModal();
+          }
+        };
+        document.addEventListener('keydown', onSetupEsc, true);
+
+        bd.addEventListener('mousedown', (ev) => {
+          if (ev.target === bd) {
+            closeSetupModal();
+          }
+        });
+
+        bd.querySelector('#mir-setup-x').onclick = closeSetupModal;
+        bd.querySelector('#mir-setup-cancel').onclick = closeSetupModal;
+
+        bd.querySelector('#mir-setup-smriti-only').onclick = () => {
+          closeSetupModal();
+          window.applyMirchiLayout('smriti_only', null, true);
+        };
+
+        const openGuideFromModalBtn = bd.querySelector('#mir-setup-open-guide');
+        if (openGuideFromModalBtn) {
+          openGuideFromModalBtn.onclick = () => window.open('/guide', '_blank');
+        }
+
+        const openDeckFromModalBtn = bd.querySelector('#mir-setup-open-deck');
+        if (openDeckFromModalBtn) {
+          openDeckFromModalBtn.onclick = () => window.open('/deck', '_blank');
+        }
+
+        const copyManifestBtn = bd.querySelector('#mir-copy-manifest-btn');
+        if (copyManifestBtn) {
+          copyManifestBtn.onclick = async () => {
+            try {
+              const r = await fetch('/slack-app-manifest.yaml');
+              const yamlTxt = await r.text();
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(yamlTxt);
+              } else {
+                const ta = document.createElement('textarea');
+                ta.value = yamlTxt;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+              }
+              const orig = copyManifestBtn.textContent;
+              copyManifestBtn.textContent = '✓ YAML Copied!';
+              if (window.showMirchiToast) window.showMirchiToast('Copied slack-app-manifest.yaml to clipboard — paste at api.slack.com/apps!');
+              setTimeout(() => { copyManifestBtn.textContent = orig; }, 1600);
+            } catch (_) {}
+          };
+        }
+
+        bd.querySelectorAll('[data-copy-cmd]').forEach((cbtn) => {
+          cbtn.onclick = async () => {
+            const cmd = cbtn.getAttribute('data-copy-cmd') || '';
+            if (!cmd) return;
+            try {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(cmd);
+              } else {
+                const ta = document.createElement('textarea');
+                ta.value = cmd;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                ta.remove();
+              }
+              const orig = cbtn.textContent;
+              cbtn.textContent = '✓ Copied!';
+              if (window.showMirchiToast) window.showMirchiToast('Copied terminal command to clipboard');
+              setTimeout(() => { cbtn.textContent = orig; }, 1400);
+            } catch (_) {}
+          };
+        });
+
+        if (focusSection === 'uninstall') {
+          const det = bd.querySelector('#mir-uninstall-details');
+          if (det) setTimeout(() => det.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+        }
+
+        bd.querySelector('#mir-setup-save').onclick = async function () {
+          const btn = this;
+          const errEl = bd.querySelector('#mir-setup-err');
+          errEl.textContent = '';
+          btn.disabled = true;
+          btn.textContent = 'Resolving & Saving…';
+          try {
+            const resp = await fetch('/api/onboarding/connect', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                slack_token: bd.querySelector('#mir-tok-input').value.trim(),
+                slack_rnd_token: (bd.querySelector('#mir-rnd-tok-input') ? bd.querySelector('#mir-rnd-tok-input').value.trim() : ''),
+                team_handles: teamInput.value,
+                leadership_handles: leadInput.value,
+                peer_handles: peerInput.value,
+                ignored_people_handles: ignoreInput.value,
+                org_discovery_depth: currentDepth,
+                leads_and_peers_only: Boolean(bd.querySelector('#mir-leads-peers-only').checked),
+                monitored_channels: parseChannelTokens(channelsInput.value),
+                team_group_keywords: bd.querySelector('#mir-group-input').value,
+                jira_base_url: bd.querySelector('#mir-jira-input').value.trim(),
+                scan_interval_hours: Number(bd.querySelector('#mir-interval-input').value || 3),
+                active_windows: bd.querySelector('#mir-windows-input').value.trim() || '10:00-16:00,19:00-22:00',
+                auto_popup_interval_minutes: Number(bd.querySelector('#mir-autopop-mins').value || 60),
+                auto_popup_enabled: Boolean(bd.querySelector('#mir-autopop-on').checked),
+                weekdays_only: Boolean(bd.querySelector('#mir-weekdays-only').checked),
+                defer_on_zoom_or_mic: Boolean(bd.querySelector('#mir-zoom-guard').checked),
+              }),
+            });
+            const data = await resp.json();
+            if (!resp.ok || !data.ok) {
+              throw new Error(data.error || ('HTTP ' + resp.status));
+            }
+            closeSetupModal();
+            window.applyMirchiLayout('mirchi_only', null, true);
+            refreshHeaderIdentity();
+            setTimeout(() => {
+              if (window.loadMirchiRadar) window.loadMirchiRadar(true);
+              if (window.watchMirchiScanAndPopulate) window.watchMirchiScanAndPopulate();
+            }, 250);
+          } catch (e) {
+            errEl.textContent = e.message;
+            btn.disabled = false;
+            btn.textContent = 'Save to Keychain & Scan';
+          }
+        };
+      };
+
+      async function refreshHeaderIdentity() {
+        try {
+          const r = await fetch('/api/health');
+          const j = await r.json();
+          const pill = document.getElementById('mir-owner-pill');
+          if (j.owner && j.owner.name) {
+            pill.textContent = `· ${j.owner.name.split(' ')[0]}`;
+          }
+          if (j.smriti) {
+            window.updateSmritiBadgeFromSummary(j.smriti);
+          }
+          if (!location.search.includes('mode=') && j.app_mode) {
+            window.applyMirchiLayout(j.app_mode, null, false);
+          } else {
+            window.applyMirchiLayout(window.MirchiAppState.appMode, null, false);
+          }
+          if (!j.onboarded && window.MirchiAppState.appMode !== 'smriti_only') {
+            window.openMirchiSetupModal(true);
+          }
+        } catch (_) {
+          window.applyMirchiLayout(window.MirchiAppState.appMode, null, false);
+        }
+      }
+
+      document.getElementById('mir-settings-btn').onclick = () => window.openMirchiSetupModal(false);
+      window.addEventListener('DOMContentLoaded', refreshHeaderIdentity);
+    })();
+  </script>
+  <script src="/static/smriti-native.js?v=10.3"></script>
+  <script src="/static/mirchi-radar.js?v=10.3"></script>
+</body>
+</html>

@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mirchi 🌶️ v10 · Big Splash Live Demo, Zero-Trust Architecture &amp; Onboarding Deck</title>
+  <style>
+    :root {
+      --bg: #f4f4ef;
+      --surface: #fbfbf8;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --ink2: #334155;
+      --muted: #64748b;
+      --line: #dfe2d8;
+      --crimson: #be123c;
+      --crimson-soft: rgba(190, 18, 60, 0.11);
+      --slack: #7c3aed;
+      --slack-soft: rgba(124, 58, 237, 0.12);
+      --email: #0284c7;
+      --email-soft: rgba(2, 132, 199, 0.12);
+      --red: #e11d48;
+      --yellow: #f59e0b;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --sage: #2c7d63;
+      --shadow: 0 14px 36px rgba(15, 23, 42, 0.08);
+      --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'IBM Plex Sans', 'Segoe UI', sans-serif;
+      --font-serif: Charter, 'Iowan Old Style', Georgia, serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', Menlo, Consolas, monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #080c14;
+      --surface: #101725;
+      --card: #151e30;
+      --ink: #f8fafc;
+      --ink2: #cbd5e1;
+      --muted: #94a3b8;
+      --line: rgba(255, 255, 255, 0.11);
+      --crimson: #fb7185;
+      --crimson-soft: rgba(251, 113, 133, 0.16);
+      --slack: #c084fc;
+      --slack-soft: rgba(192, 132, 252, 0.16);
+      --email: #38bdf8;
+      --email-soft: rgba(56, 189, 248, 0.16);
+      --shadow: 0 20px 48px rgba(0, 0, 0, 0.44);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* Top Deck Navigation */
+    .deck-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 22px;
+      background: color-mix(in srgb, var(--card) 90%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.015em;
+    }
+
+    .zero-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.13);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.34);
+    }
+
+    .slide-tabs {
+      display: inline-flex;
+      gap: 4px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .slide-tab {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink2);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .slide-tab:hover:not(.is-active) {
+      background: color-mix(in srgb, var(--ink) 6%, transparent);
+    }
+
+    .slide-tab.is-active {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+      color: var(--crimson);
+    }
+
+    .deck-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 650;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { border-color: var(--crimson); }
+    .btn-primary {
+      background: #e11d48;
+      border-color: #e11d48;
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: #be123c; border-color: #be123c; }
+    .btn.is-on {
+      border-color: var(--green);
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--green);
+    }
+
+    .timer-pill {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      user-select: none;
+    }
+    .timer-pill.is-running {
+      border-color: var(--red);
+      color: var(--crimson);
+    }
+
+    /* Slide Container */
+    .deck-stage {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 20px 24px 64px;
+    }
+
+    .slide {
+      display: none;
+      animation: fadeSlide 0.22s ease;
+    }
+    .slide.is-active { display: block; }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Presenter Cue Ribbon (Toggleable with 'P') */
+    .cue-ribbon {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 11px 16px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(225, 29, 72, 0.13), rgba(124, 58, 237, 0.09));
+      border: 1px solid color-mix(in srgb, var(--crimson) 38%, transparent);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    body.hide-cues .cue-ribbon { display: none !important; }
+    .cue-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e11d48;
+      color: #ffffff;
+      white-space: nowrap;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--crimson);
+      margin-bottom: 6px;
+    }
+
+    .hero-title {
+      font-family: var(--font-serif);
+      font-size: clamp(26px, 3vw, 37px);
+      line-height: 1.15;
+      margin: 0 0 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-sub {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      line-height: 1.54;
+      color: var(--ink2);
+      max-width: 980px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .grid-2-eq {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .grid-4, .grid-3, .grid-2, .grid-2-eq { grid-template-columns: 1fr; }
+    }
+
+    /* Big Splash Hero Banner & Stepper (Act 1) */
+    .splash-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 16px;
+      padding: 24px 26px;
+      background: radial-gradient(circle at 86% 22%, rgba(225, 29, 72, 0.24), transparent 52%),
+                  radial-gradient(circle at 12% 85%, rgba(124, 58, 237, 0.16), transparent 48%),
+                  var(--card);
+      border: 1px solid color-mix(in srgb, var(--crimson) 34%, var(--line));
+      box-shadow: var(--shadow);
+    }
+
+    .stat-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    @media (max-width: 900px) { .stat-strip { grid-template-columns: repeat(2, 1fr); } }
+
+    .stat-box {
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      padding: 12px 14px;
+    }
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--crimson);
+      letter-spacing: -0.02em;
+    }
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--ink2);
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    /* Step-by-Step Live Demo Runbook Stepper */
+    .runbook-wrap {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 16px;
+      margin-top: 16px;
+    }
+    @media (max-width: 960px) { .runbook-wrap { grid-template-columns: 1fr; } }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .step-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      color: var(--ink);
+      transition: all 0.14s ease;
+    }
+    .step-item:hover { border-color: var(--crimson); }
+    .step-item.is-active {
+      background: var(--crimson-soft);
+      border-color: var(--crimson);
+    }
+    .step-time {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      color: var(--crimson);
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--crimson) 14%, transparent);
+      flex-shrink: 0;
+    }
+
+    /* Interactive Architecture SVG */
+    .arch-wrap {
+      display: grid;
+      grid-template-columns: 1.45fr 0.85fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 980px) {
+      .arch-wrap { grid-template-columns: 1fr; }
+    }
+
+    .arch-node {
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .arch-node:hover {
+      filter: drop-shadow(0 6px 14px rgba(225, 29, 72, 0.28));
+    }
+
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+      border-top: 3px solid var(--red);
+    }
+    .kpi-card.c-yellow { border-top-color: var(--yellow); }
+    .kpi-card.c-green  { border-top-color: var(--green); }
+    .kpi-card.c-blue   { border-top-color: var(--blue); }
+
+    /* Interactive Live Workbench Mock */
+    .sim-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 14px;
+    }
+
+    .src-tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .src-btn {
+      appearance: none;
+      border: 1.5px solid transparent;
+      background: transparent;
+      color: var(--ink2);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .src-btn.is-all.is-on   { background: var(--crimson-soft); border-color: var(--crimson); color: var(--crimson); }
+    .src-btn.is-slack.is-on { background: var(--slack-soft); border-color: var(--slack); color: var(--slack); }
+    .src-btn.is-email.is-on { background: var(--email-soft); border-color: var(--email); color: var(--email); }
+
+    .split-hm {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    @media (max-width: 860px) {
+      .split-hm { grid-template-columns: 1fr; }
+    }
+
+    .hm-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 11px 14px;
+    }
+    .hm-box.slack { border-top: 3px solid var(--slack); }
+    .hm-box.email { border-top: 3px solid var(--email); }
+
+    .hm-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .hm-grid { display: flex; flex-direction: column; gap: 4px; }
+    .hm-row { display: flex; align-items: center; gap: 4px; }
+    .hm-lbl { width: 30px; font-family: var(--font-mono); font-size: 10px; color: var(--muted); }
+
+    .hm-cell {
+      width: 16px;
+      height: 16px;
+      border-radius: 3.5px;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.12s ease;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    .hm-cell:hover { transform: scale(1.25); z-index: 4; }
+    .hm-cell.RED    { background: var(--red); }
+    .hm-cell.YELLOW { background: var(--yellow); }
+    .hm-cell.GREEN  { background: var(--green); }
+    .hm-cell.BLUE   { background: var(--blue); opacity: 0.82; }
+    .hm-cell.EMPTY  { background: color-mix(in srgb, var(--ink) 8%, transparent); cursor: default; }
+    .hm-cell.is-lead::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      background: #ffffff;
+      transform: rotate(45deg);
+      border-radius: 1px;
+    }
+    .hm-cell.is-sel {
+      outline: 2.5px solid var(--ink);
+      outline-offset: 1.5px;
+      transform: scale(1.2);
+    }
+
+    /* Act 4 Org Auto-Discovery Interactive Simulator */
+    .org-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 650;
+      border: 1px solid rgba(16, 185, 129, 0.36);
+      background: rgba(16, 185, 129, 0.11);
+      margin: 3px;
+    }
+    .org-pill.is-cand {
+      border-color: rgba(59, 130, 246, 0.42);
+      background: rgba(59, 130, 246, 0.11);
+    }
+    .org-pill button {
+      border: none;
+      border-radius: 999px;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      font-weight: 800;
+      font-size: 11px;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .code-box pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.58;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .code-box {
+      position: relative;
+      background: #0b1120;
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 12px 76px 12px 15px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.58;
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(255, 255, 255, 0.13);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      padding: 3px 9px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255, 255, 255, 0.24); }
+
+    .kbd {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      margin: 0 2px;
+    }
+
+    .deck-footer {
+      max-width: 1320px;
+      margin: 0 auto;
+      border-top: 1px solid var(--line);
+      padding: 14px 24px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Visual Onboarding Walkthrough Gallery & Lightbox */
+    .shot-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 900px) { .shot-grid { grid-template-columns: 1fr; } }
+
+    .shot-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .shot-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--crimson);
+    }
+
+    .shot-head {
+      padding: 11px 15px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .shot-step-badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2.5px 8px;
+      border-radius: 999px;
+      background: var(--crimson-soft);
+      color: var(--crimson);
+      border: 1px solid color-mix(in srgb, var(--crimson) 32%, transparent);
+    }
+
+    .shot-img-wrap {
+      position: relative;
+      cursor: zoom-in;
+      background: var(--surface);
+      aspect-ratio: 16 / 9.2;
+      overflow: hidden;
+    }
+
+    .shot-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      transition: transform 0.22s ease;
+    }
+    .shot-card:hover .shot-img-wrap img { transform: scale(1.02); }
+
+    .shot-zoom-pill {
+      position: absolute;
+      bottom: 9px;
+      right: 10px;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(6px);
+      color: #f8fafc;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      pointer-events: none;
+    }
+
+    .shot-caption {
+      padding: 11px 15px 13px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--ink2);
+    }
+
+    .lightbox-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(8, 12, 21, 0.88);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      cursor: zoom-out;
+    }
+    .lightbox-backdrop.is-open { display: flex; }
+
+    .lightbox-box {
+      max-width: min(1360px, 95vw);
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      cursor: default;
+    }
+
+    .lightbox-box img {
+      max-width: 100%;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+      background: #0f172a;
+    }
+
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: #f1f5f9;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    @media print {
+      .deck-nav, .deck-footer, .lightbox-backdrop, .cue-ribbon { display: none !important; }
+      .slide { display: block !important; page-break-after: always; margin-bottom: 32px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="deck-nav">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M15.5 4.5C16.8 3 18.8 2.5 20.5 3" stroke="#22bd54" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M16.8 6.8C19.2 8.4 19.6 12.2 17.1 16.1C14.4 20.2 9.2 22.1 4.5 20.8C3.6 20.5 3.4 19.4 4.1 18.8C7.4 16.2 9.4 12.9 10.6 8.4C11.3 5.9 14.3 5.1 16.8 6.8Z" fill="#e11d48" stroke="#881337" stroke-width="1.3"/>
+      </svg>
+      <span>Mirchi <span style="font-weight:500;opacity:0.72;font-size:13px;">v10</span></span>
+      <span class="zero-pill">127.0.0.1 · macOS Keychain Zero-Trust</span>
+    </div>
+
+    <nav class="slide-tabs" role="tablist">
+      <button type="button" class="slide-tab is-active" data-goto="0">Act 1 · Big Splash Pitch &amp; Demo Script</button>
+      <button type="button" class="slide-tab" data-goto="1">Act 2 · Zero-Trust Architecture</button>
+      <button type="button" class="slide-tab" data-goto="2">Act 3 · Live Heatmap + ☀ Smriti</button>
+      <button type="button" class="slide-tab" data-goto="3">Act 4 · Org Auto-Discovery</button>
+      <button type="button" class="slide-tab" data-goto="4">Act 5 · 60s Install &amp; Clean Uninstall</button>
+    </nav>
+
+    <div class="deck-actions">
+      <span class="timer-pill" id="demo-timer" title="Click to Start / Pause 5:00 Big Splash Demo Timer (double-click to reset)">⏱ 05:00</span>
+      <button type="button" class="btn is-on" id="cue-toggle" title="Show/Hide Presenter Talk-Track Cues (Shortcut: P)">🎙 Cues</button>
+      <a class="btn" href="/guide" target="_blank" rel="noopener" title="Open Light-Theme User Guide">📖 User Guide</a>
+      <a class="btn" href="/guide.pdf" download title="Download 5-Page PDF User Guide">⬇ PDF Guide</a>
+      <a class="btn" href="http://127.0.0.1:19477/?window=1" target="_blank" rel="noopener" title="Open Live Local Mirchi Workbench">🌶️ Live App ↗</a>
+      <button type="button" class="btn" id="fs-btn" title="Toggle Full-Screen Presentation (Shortcut: F)">⛶</button>
+      <button type="button" class="btn" id="theme-toggle" title="Toggle Dark / Light Theme">◐</button>
+      <button type="button" class="btn" id="prev-btn">←</button>
+      <button type="button" class="btn btn-primary" id="next-btn">Next →</button>
+    </div>
+  </header>
+
+  <main class="deck-stage">
+    <!-- ==================== ACT 1: THE BIG SPLASH PITCH & STEP-BY-STEP DEMO RUNBOOK ==================== -->
+    <section class="slide is-active" id="slide-0">
+      <div class="cue-ribbon">
+        <span class="cue-badge">🎙 ACT 1 CUE (0:00–1:00)</span>
+        <div>
+          <b>Opening Hook:</b> Point to the top-right macOS menu bar where the pulsing <b>Red Chili (🌶️)</b> sits right next to Control Center. Ask the room: <i>"How many times last week was a real VP or release sign-off buried underneath 80 ServiceNow blasts, cc: digests, and threads your team already answered? Mirchi grades every Slack &amp; Email on the Scoville scale — 100% locally on your MacBook."</i>
+        </div>
+      </div>
+
+      <div class="splash-banner">
+        <div class="eyebrow">Act 1 of 5 · The Big Splash Executive &amp; Engineering Demo</div>
+        <h1 class="hero-title">Mirchi (`मिर्ची`) 🌶️ — Scoville-Graded Slack &amp; Email, Because "Quick Question" Rarely Is.</h1>
+        <p class="hero-sub" style="margin-bottom:0;">
+          A native macOS menu-bar radar (<code>Swift Cocoa/WebKit</code> + <code>100% Python 3 stdlib</code>) paired with <b>☀ स्मृति / Smriti</b> (a zero-clutter single-list action scratchpad). Runs strictly on <code>127.0.0.1:19477</code> using your own <b>macOS Login Keychain</b> — zero external servers, zero cloud databases, zero <code>pip install</code> headaches.
+        </p>
+
+        <div class="stat-strip">
+          <div class="stat-box">
+            <div class="stat-num">90 sec</div>
+            <div class="stat-lbl">Morning &amp; post-meeting Slack + Gmail sweep across DMs, MPIMs, and <code>ALL</code> @tagged channels.</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">127.0.0.1</div>
+            <div class="stat-lbl">Strict local loopback + DNS-rebinding <code>403</code> guard. Token never touches disk or VMs.</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">2-Seat AI</div>
+            <div class="stat-lbl">Adversarial <i>Escalation Advocate</i> vs. <i>Noise Skeptic</i> arbitrates <code>RED · YEL · GRN · BLU</code>.</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-num">0 Deps</div>
+            <div class="stat-lbl">Pure macOS <code>swiftc</code> + Python stdlib. Installs in 15s; clean zero-footprint uninstall in 2s.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 5-Minute Live Demo Choreographer -->
+      <div class="runbook-wrap">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-weight:800;font-size:14.5px;">🎬 5-Minute Live Demo Choreography (Click Each Beat)</span>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">Step-by-Step Presenter Script</span>
+          </div>
+          <div class="step-list" id="demo-step-list">
+            <button type="button" class="step-item is-active" data-step="0">
+              <span><b>Beat 1 · The Menu-Bar Chili &amp; Call Guard</b><br/><span style="font-size:11.5px;color:var(--muted);">Notch-safe cayenne icon, Scoville pulse &amp; Zoom/Mic pause</span></span>
+              <span class="step-time">0:00 – 0:50</span>
+            </button>
+            <button type="button" class="step-item" data-step="1">
+              <span><b>Beat 2 · Split Slack + Email GitLab Heatmap</b><br/><span style="font-size:11.5px;color:var(--muted);">Spot <code>RED + ◆ Exec</code> blockers vs. <code>BLUE</code> IT blasts in 10s</span></span>
+              <span class="step-time">0:50 – 2:00</span>
+            </button>
+            <button type="button" class="step-item" data-step="2">
+              <span><b>Beat 3 · 1-Click <code>👍 ACK</code> + Pin to ☀ Smriti</b><br/><span style="font-size:11.5px;color:var(--muted);">Press <code>S</code> to pin, pop out floating Sticky (<code>📌</code>), <code>↩ ACK &amp; Close</code></span></span>
+              <span class="step-time">2:00 – 3:15</span>
+            </button>
+            <button type="button" class="step-item" data-step="3">
+              <span><b>Beat 4 · 1-Click Org Chain &amp; Channel Discovery</b><br/><span style="font-size:11.5px;color:var(--muted);">Depth 1/2 Boss/Peers/Team scan + <code>+</code>/<code>✕</code> chip curating + <code>🌐 ALL</code></span></span>
+              <span class="step-time">3:15 – 4:15</span>
+            </button>
+            <button type="button" class="step-item" data-step="4">
+              <span><b>Beat 5 · Zero-Trust Security &amp; Clean Uninstall Proof</b><br/><span style="font-size:11.5px;color:var(--muted);">Keychain proof + <code>./install-mirchi-bar.sh --verify</code> / <code>--uninstall</code></span></span>
+              <span class="step-time">4:15 – 5:00</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card" id="demo-step-detail" style="display:flex;flex-direction:column;justify-content:space-between;"></div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 2: ZERO-TRUST ARCHITECTURE & 2-SEAT COUNCIL ==================== -->
+    <section class="slide" id="slide-1">
+      <div class="cue-ribbon">
+        <span class="cue-badge">🎙 ACT 2 CUE (Security Question Killer)</span>
+        <div>
+          <b>Pre-empt InfoSec / Privacy Questions Immediately:</b> Click <b>🔐 macOS Login Keychain</b> then <b>🛡️ mirchi_server.py</b> in the diagram. Emphasize: <i>"Nobody pastes tokens into a shared web app or VM. Every engineer runs their own isolated loopback binary, and any non-localhost Origin/Host header gets an instant HTTP 403."</i>
+        </div>
+      </div>
+
+      <div class="eyebrow">Act 2 of 5 · Zero-Trust System Architecture &amp; Adversarial Triage</div>
+      <h1 class="hero-title">100% On-Device Architecture — Zero Cloud Servers, Zero Disk Secrets</h1>
+      <p class="hero-sub">
+        Click any component inside the containment boundary below to inspect how <b>Mirchi</b> combines macOS Login Keychain security, incremental Slack + Gmail watermarks, and the <b>2-Seat AI Council</b>.
+      </p>
+
+      <div class="arch-wrap">
+        <div class="card" style="padding:14px 16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <span style="font-weight:700;font-size:13px;">Interactive Data &amp; Security Pipeline (Click any component to inspect)</span>
+            <span style="font-family:var(--font-mono);font-size:11px;color:var(--green);">Boundary: 127.0.0.1 Only</span>
+          </div>
+          <svg viewBox="0 0 760 330" width="100%" style="display:block;border-radius:10px;background:#f8fafc;border:1px solid var(--line);">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+              </marker>
+            </defs>
+
+            <rect x="14" y="14" width="732" height="302" rx="12" fill="none" stroke="#10b981" stroke-width="1.8" stroke-dasharray="6 4"/>
+            <text x="28" y="34" fill="#059669" font-size="11" font-weight="800" font-family="monospace">STRICT LOCAL LOOPBACK CONTAINMENT (127.0.0.1:19477 · DNS-REBINDING HTTP 403 GUARD)</text>
+
+            <g class="arch-node" data-arch="keychain">
+              <rect x="32" y="56" width="195" height="76" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="2"/>
+              <text x="46" y="80" fill="#065f46" font-size="12.5" font-weight="800">🔐 macOS Login Keychain</text>
+              <text x="46" y="99" fill="#047857" font-size="10.5" font-family="monospace">app.mirchi.slack-token</text>
+              <text x="46" y="116" fill="#047857" font-size="10.5">+ ~/.gmail-mcp OAuth (RO)</text>
+            </g>
+
+            <g class="arch-node" data-arch="engine">
+              <rect x="278" y="56" width="220" height="96" rx="10" fill="#fff1f2" stroke="#e11d48" stroke-width="2"/>
+              <text x="292" y="80" fill="#9f1239" font-size="12.5" font-weight="800">⚙️ mirchi_engine.py (Stdlib)</text>
+              <text x="292" y="99" fill="#881337" font-size="10.5">• ALL @Tagged + DM/MPIM Crawler</text>
+              <text x="292" y="115" fill="#881337" font-size="10.5">• Org Chain &amp; Handle/Email/ID Resolver</text>
+              <text x="292" y="131" fill="#881337" font-size="10.5">• ⏰ Passive Commitment Radar</text>
+            </g>
+
+            <g class="arch-node" data-arch="council">
+              <rect x="542" y="56" width="186" height="96" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+              <text x="556" y="80" fill="#5b21b6" font-size="12.5" font-weight="800">⚖️ 2-Seat AI Council</text>
+              <text x="556" y="99" fill="#4c1d95" font-size="10.5">Seat A: Escalation Advocate</text>
+              <text x="556" y="115" fill="#4c1d95" font-size="10.5">Seat B: Noise Skeptic</text>
+              <text x="556" y="133" fill="#6d28d9" font-size="10.5" font-weight="700" font-family="monospace">→ RED · YEL · GRN · BLU</text>
+            </g>
+
+            <g class="arch-node" data-arch="sqlite">
+              <rect x="278" y="196" width="220" height="92" rx="10" fill="#f8fafc" stroke="#64748b" stroke-width="1.8"/>
+              <text x="292" y="220" fill="#0f172a" font-size="12.5" font-weight="800">🗄️ SQLite WAL + Smriti JSON</text>
+              <text x="292" y="239" fill="#334155" font-size="10.5">• ~/.mirchi/radar.sqlite (0700)</text>
+              <text x="292" y="255" fill="#334155" font-size="10.5">• ~/.mirchi/smriti_state.json</text>
+              <text x="292" y="271" fill="#334155" font-size="10.5">• &lt;15ms UI reads &amp; 2-way ACK sync</text>
+            </g>
+
+            <g class="arch-node" data-arch="server">
+              <rect x="542" y="196" width="186" height="92" rx="10" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+              <text x="556" y="220" fill="#075985" font-size="12.5" font-weight="800">🛡️ mirchi_server.py</text>
+              <text x="556" y="239" fill="#0369a1" font-size="10.5" font-family="monospace">127.0.0.1:19477</text>
+              <text x="556" y="255" fill="#0369a1" font-size="10.5">• Host/Origin Rebind Guard</text>
+              <text x="556" y="271" fill="#0369a1" font-size="10.5">• Lid-Wake 3h Scheduler</text>
+            </g>
+
+            <g class="arch-node" data-arch="swift">
+              <rect x="32" y="182" width="195" height="106" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="2"/>
+              <text x="46" y="206" fill="#92400e" font-size="12.5" font-weight="800">🌶️ MirchiBar.app (Swift)</text>
+              <text x="46" y="225" fill="#78350f" font-size="10.5">• Notch-Safe Right-Zone Pinning</text>
+              <text x="46" y="241" fill="#78350f" font-size="10.5">• CoreAudio Mic + Zoom Guard</text>
+              <text x="46" y="257" fill="#78350f" font-size="10.5">• S/L/MAX + ⧉ Window + 📌 Sticky</text>
+              <text x="46" y="273" fill="#78350f" font-size="10.5">• Native ⌘C / ⌘V WKWebView Edit</text>
+            </g>
+
+            <line x1="227" y1="94" x2="274" y2="94" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="498" y1="104" x2="538" y2="104" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="388" y1="152" x2="388" y2="192" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+            <line x1="498" y1="242" x2="538" y2="242" stroke="#64748b" stroke-width="1.8" marker-end="url(#arr)"/>
+            <path d="M 542 268 L 515 268 L 515 302 L 130 302 L 130 290" fill="none" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arr)"/>
+          </svg>
+        </div>
+
+        <div class="card" id="arch-detail-card" style="display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <div class="eyebrow" id="arch-tag">Component Deep-Dive</div>
+            <h3 style="margin:4px 0 8px;font-size:18px;" id="arch-title">🌶️ MirchiBar.app — Notch-Safe Native Menu-Bar Shell</h3>
+            <p style="font-size:13px;line-height:1.58;color:var(--ink2);margin:0 0 12px;" id="arch-desc">
+              Compiled locally via <code>swiftc</code> against <code>Cocoa</code>, <code>WebKit</code>, and <code>CoreAudio</code>. Automatically checks <code>NSScreen.auxiliaryTopRightArea</code> so the cayenne icon never hides behind the MacBook camera notch, breathes faster as <code>RED</code>s stack up, and pauses auto-peeks whenever your microphone or Zoom (<code>CptHost</code>) is active.
+            </p>
+          </div>
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-size:12px;line-height:1.5;">
+            <b>Scoville Thermal Physics:</b><br/>
+            <code>0 RED</code> = Calm Kashmiri Red · <code>1–2 RED</code> = Gentle Scarlet Pulse · <code>3–5 RED</code> = Crimson Alert · <code>6+ RED or &gt;12h</code> = Ghost-Pepper Maroon.
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="kpi-card">
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:800;color:var(--red);">RED · NEEDS YOUR INPUT</div>
+          <div style="font-size:12.5px;color:var(--ink2);margin-top:5px;">Direct <code>@you</code> / DM / <code>To:</code> ask OR multi-turn <code>Cc:</code> escalation waiting on your decision.</div>
+        </div>
+        <div class="kpi-card c-yellow">
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:800;color:var(--yellow);">YELLOW · DRI WATCH &amp; ⏰ PROMISES</div>
+          <div style="font-size:12.5px;color:var(--ink2);margin-top:5px;">Team DRI actively investigating within SLA, OR a silent 1:1 promise (<i>"I'll send X tomorrow"</i>) caught by Commitment Radar.</div>
+        </div>
+        <div class="kpi-card c-green">
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:800;color:var(--green);">GREEN · +1 ACK READY</div>
+          <div style="font-size:12.5px;color:var(--ink2);margin-top:5px;">Your direct report or peer SME already posted the fix/MR — close the loop in 1 click with <code>👍 ACK</code>.</div>
+        </div>
+        <div class="kpi-card c-blue">
+          <div style="font-family:var(--font-mono);font-size:11px;font-weight:800;color:var(--blue);">BLUE · BROADCAST / FYI</div>
+          <div style="font-size:12.5px;color:var(--ink2);margin-top:5px;">IT blasts, ServiceNow digests, all-hands notes, and passive <code>Cc:</code> readouts — quarantined away from RED.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 3: INTERACTIVE HEATMAP + SMRITI MARRIAGE ==================== -->
+    <section class="slide" id="slide-2">
+      <div class="cue-ribbon">
+        <span class="cue-badge">🎙 ACT 3 CUE (The "Aha!" Moment)</span>
+        <div>
+          <b>Show Triage -&gt; Action Closure:</b> Click a <b>RED ◆</b> square in the simulator below, then click the <b>GREEN</b> square. Explain how pressing <span class="kbd">S</span> pins any hot thread onto <b>☀ Smriti</b> (which pops out as a floating macOS Sticky <code>📌</code>), and clicking <code>↩ ACK &amp; Close</code> inside Smriti replies on Slack and marks the radar item Done simultaneously!
+        </div>
+      </div>
+
+      <div class="eyebrow">Act 3 of 5 · Split Slack + Email GitLab Heatmap &amp; 3-Way Smriti Modes</div>
+      <h1 class="hero-title">From 80 Unreads to 3 Clear Decisions — Plus Built-In ☀ Smriti Scratchpad</h1>
+      <p class="hero-sub">
+        Click the highlighted <b>💬 Slack</b> / <b>✉️ Email</b> tabs or any cell inside the live <b>Side-by-Side GitLab Heatmap</b> below to test how Mirchi separates <code>◆ Exec</code> asks from delegated <code>GREEN</code> wins.
+      </p>
+
+      <div class="card">
+        <div class="sim-bar">
+          <div class="src-tabs" id="sim-tabs">
+            <button type="button" class="src-btn is-all is-on" data-sim-src="all">🌶️ All · Council (12 Open)</button>
+            <button type="button" class="src-btn is-slack" data-sim-src="slack">💬 Slack (3 RED · 7 Open)</button>
+            <button type="button" class="src-btn is-email" data-sim-src="email">✉️ Email (2 RED · 5 Open)</button>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">
+            ▦ Split GitLab Mode · White inner diamond (◆) = VP / Director / Partner Lead Ping
+          </div>
+        </div>
+
+        <div class="split-hm">
+          <div class="hm-box slack" id="sim-slack-box">
+            <div class="hm-head">
+              <span style="color:var(--slack);">💬 Slack GitLab Heatmap</span>
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">3 RED · 2 YEL · 1 GRN · 1 BLU</span>
+            </div>
+            <div class="hm-grid" id="sim-grid-slack"></div>
+          </div>
+
+          <div class="hm-box email" id="sim-email-box">
+            <div class="hm-head">
+              <span style="color:var(--email);">✉️ Email GitLab Heatmap</span>
+              <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">2 RED · 1 YEL · 0 GRN · 2 BLU</span>
+            </div>
+            <div class="hm-grid" id="sim-grid-email"></div>
+          </div>
+        </div>
+
+        <div id="sim-inspector" style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;"></div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div style="font-weight:800;font-size:14px;margin-bottom:6px;">🌶️ Mirchi · 🌶️+Smriti · ☀ Smriti</div>
+          <p style="margin:0;font-size:12.5px;color:var(--ink2);line-height:1.52;">
+            Switch seamlessly between <b>Radar Only</b>, <b>Side-by-Side Split</b>, or <b>Pure Smriti Scratchpad</b> (works 100% offline with zero Slack token). Pop out <code>📌 Sticky</code> to float above all macOS Spaces.
+          </p>
+        </div>
+        <div class="card">
+          <div style="font-weight:800;font-size:14px;margin-bottom:6px;">Flexible Surface Sizing (<code>S/L/MAX</code> &amp; <code>⧉</code>)</div>
+          <p style="margin:0;font-size:12.5px;color:var(--ink2);line-height:1.52;">
+            Opens compact (<code>660×560</code>), flaps open on <code>Details ▸</code> / <span class="kbd">Enter</span>, cycles <code>⤢ S / L / MAX</code> (94% display), drags from the bottom-right corner <code>◢</code>, or detaches into a native macOS window (<code>⧉</code>).
+          </p>
+        </div>
+        <div class="card">
+          <div style="font-weight:800;font-size:14px;margin-bottom:6px;">Keyboard-First Speed (<span class="kbd">J</span><span class="kbd">K</span><span class="kbd">S</span><span class="kbd">A</span><span class="kbd">E</span><span class="kbd">X</span>)</div>
+          <p style="margin:0;font-size:12.5px;color:var(--ink2);line-height:1.52;">
+            <span class="kbd">J</span>/<span class="kbd">K</span> navigate · <span class="kbd">S</span> Pin to Smriti · <span class="kbd">A</span> instant <code>+1 ACK</code> · <span class="kbd">E</span> Mark Done · <span class="kbd">X</span> Sticky <code>⊘ Ignore</code> mute · <span class="kbd">O</span> Open directly in Slack/Gmail.
+          </p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px;padding:14px 16px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap;">
+          <span style="font-weight:800;font-size:13.5px;">📸 Live Mirchi v10 + ☀ Smriti Side-by-Side Workbench (Click to Zoom Full-Screen)</span>
+          <span style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">127.0.0.1:19477 · GitLab Heatmap + Bulk GRN/BLU Bar + Live Awaiting Timers + ☀ Smriti</span>
+        </div>
+        <div class="shot-img-wrap" style="aspect-ratio:16/8.6;border-radius:10px;border:1px solid var(--line);" data-zoom-src="screenshots/v10-split-mirchi-smriti.png" data-zoom-title="Live Mirchi v10 + Smriti Side-by-Side Workbench">
+          <img src="screenshots/v10-split-mirchi-smriti.png" alt="Mirchi v10 + Smriti Side-by-Side Workbench Screenshot" />
+          <span class="shot-zoom-pill">🔍 Click to Zoom 2×</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 4: ORG AUTO-DISCOVERY & CHANNEL SCOPE ==================== -->
+    <section class="slide" id="slide-3">
+      <div class="cue-ribbon">
+        <span class="cue-badge">🎙 ACT 4 CUE (What's New in v10)</span>
+        <div>
+          <b>Highlight Zero-Friction Team Customization:</b> Nobody wants to manually type 25 Slack handles. Show how clicking <b>⚡ Scan Org &amp; Peers (Depth 1 or Depth 2)</b> pulls your reporting chain from Slack profiles into a review tray where you click <code>+</code> to keep or <code>✕</code> to exclude — and accepts <code>@handles</code>, <code>emails</code>, or raw <code>U.../W...</code> Slack IDs!
+        </div>
+      </div>
+
+      <div class="eyebrow">Act 4 of 5 · Smart Org-Chart Auto-Discovery &amp; Channel Scope</div>
+      <h1 class="hero-title">Zero-Friction Setup: Depth 1/2 Org Discovery, Flexible IDs &amp; <code>🌐 ALL</code> Channels</h1>
+      <p class="hero-sub">
+        Try clicking <b>Depth 1</b> vs. <b>Depth 2</b> and curating the candidate chips with <code>+</code> / <code>✕</code> in the interactive sandbox below — identical to Mirchi's live <code>⚙ Setup</code> modal.
+      </p>
+
+      <div class="grid-2-eq">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <div>
+              <div style="font-weight:800;font-size:15px;">✨ Interactive Org-Discovery Sandbox</div>
+              <div style="font-size:12px;color:var(--muted);">Test Depth 1 vs. Depth 2 &amp; click <code>+</code> (Add) or <code>✕</code> (Exclude)</div>
+            </div>
+            <div style="display:inline-flex;gap:4px;background:var(--surface);padding:3px;border-radius:8px;border:1px solid var(--line);">
+              <button type="button" class="btn is-on" id="sim-depth-1" style="padding:4px 9px;font-size:11px;">Depth 1 · Line Mgr</button>
+              <button type="button" class="btn" id="sim-depth-2" style="padding:4px 9px;font-size:11px;">Depth 2 · +Skip-Level &amp; Boss's Peers</button>
+            </div>
+          </div>
+
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-bottom:12px;">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:6px;">Discovered Staged Candidates (Click + to Approve or ✕ to Exclude)</div>
+            <div id="sim-org-candidates"></div>
+          </div>
+
+          <div style="background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 13px;">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;color:var(--green);margin-bottom:6px;">Active Approved Roster (Click ✕ to Remove Cleanly — Zero Ghost Text)</div>
+            <div id="sim-org-active"></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:6px;">1. Paste Anything: <code>@handle</code>, <code>email</code>, or <code>U.../W...</code> Slack ID</div>
+            <p style="margin:0;font-size:12.5px;color:var(--ink2);line-height:1.55;">
+              Copy-paste straight from Outlook/Gmail, Workday, or Slack profiles (e.g. <code>alice@company.com, W0182ABC9, @bob</code>). Mirchi resolves every token via <code>users.lookupByEmail</code> + <code>users.info</code> into canonical Slack handles automatically — with native <code>⌘C</code>/<code>⌘V</code> and 1-click <code>📋 Paste</code> buttons on every field.
+            </p>
+          </div>
+
+          <div class="card">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:6px;">2. Monitor <code>🌐 ALL</code> Channels Wherever Pinged — Or Specific <code>#channels</code></div>
+            <p style="margin:0;font-size:12.5px;color:var(--ink2);line-height:1.55;">
+              Set <b>4a. Channels to Monitor</b> to <b><code>ALL</code></b> (default) and Mirchi combines conversation watermarks with <code>&lt;@your_uid&gt;</code> mention discovery so even brand-new incident war-rooms surface immediately — or restrict to a comma-separated list like <code>#release-signoff, #prod-warroom</code>.
+            </p>
+          </div>
+
+          <div class="card">
+            <div style="font-weight:800;font-size:14.5px;margin-bottom:6px;">3. Optional <code>Leads &amp; Peers Only</code> Executive Focus Mode</div>
+            <p style="margin:0;font-size:12.5px;color:var(--ink2);line-height:1.55;">
+              In ultra-high-volume weeks, tick <b>Scan ONLY messages from my Leads &amp; Peers (◆ Exec / ◇ Peer)</b> so <code>RED</code> menu-bar pulses fire exclusively when your leadership chain or partner leads tag or DM you.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 5: 60-SECOND INSTALL & ZERO-FOOTPRINT UNINSTALL ==================== -->
+    <section class="slide" id="slide-4">
+      <div class="cue-ribbon">
+        <span class="cue-badge">🎙 ACT 5 CUE (Close Strong — Trust Through Reversibility)</span>
+        <div>
+          <b>Win Skeptical Engineers in 20 Seconds:</b> Say: <i>"The fastest way to earn trust on a developer's MacBook is making uninstall as clean and verifiable as install. Mirchi has zero root daemons, a 1-line <code>--uninstall</code> / <code>--purge</code> flag, and a 5-point <code>--verify</code> command you can run yourself."</i>
+        </div>
+      </div>
+
+      <div class="eyebrow">Act 5 of 5 · 60-Second Local Onboarding &amp; Clean Zero-Footprint Removal</div>
+      <h1 class="hero-title">Try Mirchi in 60 Seconds — Remove Anytime in 1 Command</h1>
+      <p class="hero-sub">
+        Every teammate runs their own isolated local instance. Click any screenshot to inspect full-screen, or copy the install, verification, and clean-uninstall commands below.
+      </p>
+
+      <div class="shot-grid">
+        <article class="shot-card">
+          <div class="shot-head">
+            <span style="font-weight:800;font-size:13.5px;">1 · Live Menu-Bar Popover (<code>🌶️ 22</code>) &amp; Bulk GRN/BLU Bar</span>
+            <span class="shot-step-badge">STEP 1 · 15s</span>
+          </div>
+          <div class="shot-img-wrap" data-zoom-src="screenshots/v10-menubar-popover-radar.png" data-zoom-title="Step 1 — Live Mirchi v10 Menu-Bar Popover, GitLab Grid & Awaiting Reply Timers">
+            <img src="screenshots/v10-menubar-popover-radar.png" alt="Mirchi v10 Menu-Bar Popover Screenshot" />
+            <span class="shot-zoom-pill">🔍 Click to Enlarge</span>
+          </div>
+          <div class="shot-caption">
+            Run <code>./install-mirchi-bar.sh --apply</code>. Pins the notch-safe <b>Red Chili (🌶️)</b> in your top-right menu bar with live <code>⏳ Awaiting reply</code> timers and Bulk GRN/BLU triage.
+          </div>
+        </article>
+
+        <article class="shot-card">
+          <div class="shot-head">
+            <span style="font-weight:800;font-size:13.5px;">2 · Paste YAML Manifest &rarr; Copy Personal <code>xoxp-</code> Token</span>
+            <span class="shot-step-badge">STEP 2 · 30s</span>
+          </div>
+          <div class="shot-img-wrap" data-zoom-src="screenshots/step2-slack-manifest.png" data-zoom-title="Step 2 — Paste slack-app-manifest.yaml at api.slack.com/apps & Copy User Token">
+            <img src="screenshots/step2-slack-manifest.png" alt="Step 2 Slack App Manifest Screenshot" />
+            <span class="shot-zoom-pill">🔍 Click to Enlarge</span>
+          </div>
+          <div class="shot-caption">
+            At <code>api.slack.com/apps</code>, paste <code>slack-app-manifest.yaml</code> &rarr; <b>Install to Workspace</b> &rarr; copy your personal <code>xoxp-...</code> token (zero external webhooks).
+          </div>
+        </article>
+
+        <article class="shot-card">
+          <div class="shot-head">
+            <span style="font-weight:800;font-size:13.5px;">3 · Auto-Discover Boss, Peers &amp; Team in Keychain Setup</span>
+            <span class="shot-step-badge">STEP 3 · 15s</span>
+          </div>
+          <div class="shot-img-wrap" data-zoom-src="screenshots/v10-setup-org-discovery.png" data-zoom-title="Step 3 — Mirchi Keychain Vault & Depth 1/2 Org Auto-Discovery">
+            <img src="screenshots/v10-setup-org-discovery.png" alt="Mirchi Org Auto-Discovery Screenshot" />
+            <span class="shot-zoom-pill">🔍 Click to Enlarge</span>
+          </div>
+          <div class="shot-caption">
+            Click <code>⚡ Scan Org &amp; Peers</code> + <code>👥 Scan Team</code> to pull your hierarchy from Slack; accepts <code>@handles</code>, <code>emails</code>, and <code>U.../W...</code> IDs.
+          </div>
+        </article>
+
+        <article class="shot-card">
+          <div class="shot-head">
+            <span style="font-weight:800;font-size:13.5px;">4 · Monitor <code>🌐 ALL</code> Channels, Schedule &amp; Clean Uninstall</span>
+            <span class="shot-step-badge">FULL CONTROL</span>
+          </div>
+          <div class="shot-img-wrap" data-zoom-src="screenshots/v10-setup-modal-clean.png" data-zoom-title="Step 4 — Monitor ALL Channels, Leads & Peers Gate, Call-Safe Schedule & Clean Uninstall">
+            <img src="screenshots/v10-setup-modal-clean.png" alt="Mirchi Channels & Schedule Setup Screenshot" />
+            <span class="shot-zoom-pill">🔍 Click to Enlarge</span>
+          </div>
+          <div class="shot-caption">
+            Monitor <code>ALL</code> @pinged channels (or specific <code>#channels</code>), pause during Zoom/Mic calls, and inspect Section 8 Clean Uninstall commands anytime.
+          </div>
+        </article>
+      </div>
+
+      <div class="grid-2-eq">
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card" style="border-top:3px solid var(--green);">
+            <div style="font-weight:800;font-size:15px;">🚀 Install &amp; Launch (60 Seconds)</div>
+            <div style="font-size:12.5px;color:var(--ink2);margin-top:4px;">Compiles <code>MirchiBar.app</code>, registers user LaunchAgents, and starts <code>127.0.0.1:19477</code>:</div>
+            <div class="code-box"><button type="button" class="copy-btn" data-copy="git clone https://github.com/rithviksj/mirchi.git && cd mirchi && ./install-mirchi-bar.sh --apply">Copy</button><pre>git clone https://github.com/rithviksj/mirchi.git
+cd mirchi
+./install-mirchi-bar.sh --apply</pre></div>
+            <div style="margin-top:10px;font-size:12px;color:var(--ink2);line-height:1.5;">
+              • <b>1-Click Slack Manifest Copy:</b> <button type="button" class="copy-btn" style="position:static;display:inline-block;margin-left:4px;vertical-align:middle;" data-copy="display_information:&#10;  name: Mirchi Personal Radar&#10;  description: Local macOS Menu-Bar Slack &amp; Email Attention + 2-Seat Council Radar (127.0.0.1 + Keychain)&#10;  background_color: &quot;#9f2f37&quot;&#10;oauth_config:&#10;  scopes:&#10;    user:&#10;      - channels:read&#10;      - channels:history&#10;      - groups:read&#10;      - groups:history&#10;      - im:read&#10;      - im:history&#10;      - mpim:read&#10;      - mpim:history&#10;      - search:read&#10;      - users:read&#10;      - users:read.email&#10;      - chat:write&#10;settings:&#10;  org_deploy_enabled: false&#10;  socket_mode_enabled: false&#10;  token_rotation_enabled: false">📋 Copy slack-app-manifest.yaml</button><br/>
+              • <b>Want offline sticky notes first?</b> Click <code>🌶️</code> &rarr; <b>Use ☀ Smriti Only</b> (zero Slack token required).<br/>
+              • <b>Using Claude Code / IDEX / Cursor?</b> Point your agent at <code>CLAUDE.md</code> and say <i>"Onboard me to Mirchi"</i>.
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="font-weight:800;font-size:15px;">🩺 5-Point Footprint &amp; Health Audit (Anytime)</div>
+            <div style="font-size:12.5px;color:var(--ink2);margin-top:4px;">Inspects LaunchAgents, PIDs, port <code>:19477</code>, Keychain presence, and <code>~/.mirchi</code> size:</div>
+            <div class="code-box"><button type="button" class="copy-btn" data-copy="./install-mirchi-bar.sh --verify">Copy</button><pre>./install-mirchi-bar.sh --verify</pre></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card" style="border-top:3px solid var(--crimson);">
+            <div style="font-weight:800;font-size:15px;">🧹 How To Remove Mirchi + Confirm Zero Footprint</div>
+            <div style="font-size:12.5px;color:var(--ink2);margin-top:4px;">
+              Also available anytime in-app via <b><code>⚙ Setup</code> &rarr; Section 8</b> (or right-click <code>🌶️</code> &rarr; <b>Setup &amp; Clean Uninstall Instructions…</b>):
+            </div>
+
+            <div style="font-size:12px;font-weight:700;margin-top:10px;">Option A — Stop &amp; Unload App (Keep Keychain &amp; Smriti Notes):</div>
+            <div class="code-box"><button type="button" class="copy-btn" data-copy="./install-mirchi-bar.sh --uninstall">Copy</button><pre>./install-mirchi-bar.sh --uninstall</pre></div>
+
+            <div style="font-size:12px;font-weight:700;margin-top:10px;">Option B — Full Factory Wipe (Deletes App + Keychain Token + <code>~/.mirchi</code>):</div>
+            <div class="code-box"><button type="button" class="copy-btn" data-copy="./install-mirchi-bar.sh --uninstall --purge">Copy</button><pre>./install-mirchi-bar.sh --uninstall --purge</pre></div>
+
+            <div style="font-size:12px;font-weight:700;margin-top:10px;">Option C — Independent macOS Confirmation Commands:</div>
+            <div class="code-box"><button type="button" class="copy-btn" data-copy="launchctl list | grep mirchi || echo '0 LaunchAgents'; pgrep -fl 'MirchiBar|mirchi_server' || echo '0 Processes'; lsof -nP -iTCP:19477 -sTCP:LISTEN || echo 'Port 19477 CLOSED'; security find-generic-password -a &quot;$USER&quot; -s 'app.mirchi.slack-token' >/dev/null 2>&1 && echo 'Keychain: PRESENT' || echo 'Keychain: REMOVED'">Copy</button><pre>launchctl list | grep mirchi || echo "0 LaunchAgents"
+pgrep -fl "MirchiBar|mirchi_server" || echo "0 Processes"
+lsof -nP -iTCP:19477 -sTCP:LISTEN || echo "Port 19477 CLOSED"
+security find-generic-password -a "$USER" -s "app.mirchi.slack-token" \
+  >/dev/null 2>&amp;1 &amp;&amp; echo "Keychain: PRESENT" || echo "Keychain: REMOVED"</pre></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="lightbox-backdrop" id="shot-lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-box" onclick="event.stopPropagation();">
+      <div class="lightbox-bar">
+        <span id="lightbox-caption">Mirchi Screenshot Preview</span>
+        <button type="button" class="btn" id="lightbox-close" style="background:rgba(255,255,255,0.14);color:#fff;border-color:rgba(255,255,255,0.28);">✕ Close (Esc)</button>
+      </div>
+      <img id="lightbox-img" src="" alt="Full-size onboarding screenshot" />
+    </div>
+  </div>
+
+  <footer class="deck-footer">
+    <span>🌶️ <b>Mirchi v10.0</b> · Scoville-Graded Slack &amp; Email Radar + ☀ स्मृति Scratchpad (100% Local macOS)</span>
+    <span>Keys: <span class="kbd">←</span> <span class="kbd">→</span> / <span class="kbd">Space</span> Next Slide · <span class="kbd">1</span>–<span class="kbd">5</span> Jump to Act · <span class="kbd">P</span> Toggle Speaker Cues · <span class="kbd">F</span> Fullscreen · <span class="kbd">⌘P</span> PDF</span>
+  </footer>
+
+  <script>
+    (function () {
+      let curSlide = 0;
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const tabs = Array.from(document.querySelectorAll('.slide-tab'));
+
+      function showSlide(idx) {
+        curSlide = (idx + slides.length) % slides.length;
+        slides.forEach((s, i) => s.classList.toggle('is-active', i === curSlide));
+        tabs.forEach((t, i) => t.classList.toggle('is-active', i === curSlide));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      tabs.forEach((t) => {
+        t.onclick = () => showSlide(Number(t.getAttribute('data-goto') || 0));
+      });
+      document.getElementById('prev-btn').onclick = () => showSlide(curSlide - 1);
+      document.getElementById('next-btn').onclick = () => showSlide(curSlide + 1);
+
+      document.getElementById('theme-toggle').onclick = () => {
+        const html = document.documentElement;
+        html.setAttribute('data-theme', html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+      };
+
+      const cueBtn = document.getElementById('cue-toggle');
+      function toggleCues() {
+        document.body.classList.toggle('hide-cues');
+        cueBtn.classList.toggle('is-on', !document.body.classList.contains('hide-cues'));
+      }
+      cueBtn.onclick = toggleCues;
+
+      document.getElementById('fs-btn').onclick = () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      };
+
+      // 5:00 Demo Countdown Timer
+      let remSec = 300;
+      let timerId = null;
+      const timerEl = document.getElementById('demo-timer');
+      function renderTimer() {
+        const m = String(Math.floor(remSec / 60)).padStart(2, '0');
+        const s = String(remSec % 60).padStart(2, '0');
+        timerEl.textContent = (timerId ? '⏸ ' : '⏱ ') + m + ':' + s;
+        timerEl.classList.toggle('is-running', Boolean(timerId));
+      }
+      timerEl.onclick = () => {
+        if (timerId) {
+          clearInterval(timerId);
+          timerId = null;
+        } else {
+          timerId = setInterval(() => {
+            if (remSec > 0) remSec -= 1;
+            else { clearInterval(timerId); timerId = null; }
+            renderTimer();
+          }, 1000);
+        }
+        renderTimer();
+      };
+      timerEl.ondblclick = () => {
+        if (timerId) { clearInterval(timerId); timerId = null; }
+        remSec = 300;
+        renderTimer();
+      };
+
+      document.addEventListener('keydown', (e) => {
+        if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        const lb = document.getElementById('shot-lightbox');
+        if (lb && lb.classList.contains('is-open')) {
+          if (e.key === 'Escape') lb.classList.remove('is-open');
+          return;
+        }
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); showSlide(curSlide + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); showSlide(curSlide - 1); }
+        else if (e.key >= '1' && e.key <= '5') showSlide(Number(e.key) - 1);
+        else if (e.key === 'p' || e.key === 'P') toggleCues();
+        else if (e.key === 'f' || e.key === 'F') document.getElementById('fs-btn').click();
+      });
+
+      // Act 1: 5-Minute Live Demo Choreographer
+      const DEMO_STEPS = [
+        {
+          badge: 'BEAT 1 · 0:00 – 0:50',
+          title: 'Show the Menu-Bar Cayenne Chili & Call-Safe Physics',
+          doLive: [
+            'Point to the top-right macOS menu bar: the Red Chili (🌶️) sits safely to the right of the MacBook camera notch with your live RED count.',
+            'Right-click the chili icon to flash the native menu: 3-Way Mode Switcher, S/L/MAX popover sizing, and "🎙 Call Guard Active" (uses CoreAudio + Zoom CptHost with zero TCC permissions).'
+          ],
+          say: '"Mirchi never steals keyboard focus while I am coding or presenting on Zoom — during calls it stays completely quiet, then catches me up 15 seconds after I hang up."',
+          jumpSlide: 1,
+          jumpLabel: 'Jump to Act 2 Architecture →'
+        },
+        {
+          badge: 'BEAT 2 · 0:50 – 2:00',
+          title: 'Scan the Side-by-Side Slack + Email GitLab Heatmap',
+          doLive: [
+            'Left-click 🌶️ (or click ⧉ to detach as a full macOS window). Show 💬 Slack on the left heatmap and ✉️ Email on the right heatmap.',
+            'Click a RED square with a white inner diamond (◆): inspect the 2-Seat AI Council verdict (Seat 1 Escalation Advocate vs. Seat 2 Noise Skeptic).',
+            'Click 💬 BLUE to prove mass IT broadcasts and passive Cc: threads are quarantined automatically.'
+          ],
+          say: '"Instead of reading 90 unreads chronologically, I click the 2 RED ◆ diamonds first — executive blockers solved in 45 seconds."',
+          jumpSlide: 2,
+          jumpLabel: 'Try Interactive Heatmap in Act 3 →'
+        },
+        {
+          badge: 'BEAT 3 · 2:00 – 3:15',
+          title: 'Close Delegated Wins (👍 ACK) & Pin Follow-Ups to ☀ Smriti',
+          doLive: [
+            'Click a GREEN item where a direct report already answered -> hit 👍 ACK (shortcut A) to post +1 in Slack and close.',
+            'Press S (☀ +Smriti) on a deep thread -> switch top pill to "🌶️ + Smriti" or click 📌 to pop out the always-on-top floating macOS Sticky.',
+            'Tick ✓ Done in Smriti and click "↩ ACK & Close" to close both Smriti and the Slack thread in one shot.'
+          ],
+          say: '"Smriti replaces messy browser tabs and sticky notes with one local task list wired directly back to the Slack or Gmail permalink."',
+          jumpSlide: 2,
+          jumpLabel: 'Inspect Smriti Flow in Act 3 →'
+        },
+        {
+          badge: 'BEAT 4 · 3:15 – 4:15',
+          title: 'Demo 1-Click Org Auto-Discovery & 🌐 ALL Channel Monitoring',
+          doLive: [
+            'Click ⚙ Setup in the top bar. Toggle between "Depth 1 · Line Mgr" and "Depth 2 · Boss + Boss\'s Boss & Peers" and click ⚡ Scan Org & Peers.',
+            'Click + to approve or ✕ to exclude any chip (excluded people never re-appear). Paste a raw email or U... Slack ID and click 🔄 Resolve.',
+            'Point out Field 4a: "🌐 ALL (Wherever Pinged)" vs. specific #channels.'
+          ],
+          say: '"New hires don\'t even need to know their org\'s Slack handles — one click discovers your manager chain, peers, and direct reports."',
+          jumpSlide: 3,
+          jumpLabel: 'Open Org Sandbox in Act 4 →'
+        },
+        {
+          badge: 'BEAT 5 · 4:15 – 5:00',
+          title: 'Prove Zero-Trust Containment & 2-Second Clean Uninstall',
+          doLive: [
+            'Inside ⚙ Setup, expand "🧹 8. Clean Uninstall & Zero-Footprint Confirmation Commands".',
+            'Run ./install-mirchi-bar.sh --verify in iTerm2 to show exact PIDs, loopback 127.0.0.1:19477, and Keychain vault status.',
+            'Share the git clone + ./install-mirchi-bar.sh --apply 1-liner with the team!'
+          ],
+          say: '"Zero external servers, zero pip packages, and one command to verify or completely remove every trace from your Mac."',
+          jumpSlide: 4,
+          jumpLabel: 'View Install & Uninstall Commands in Act 5 →'
+        }
+      ];
+
+      function renderDemoStep(idx) {
+        const st = DEMO_STEPS[idx] || DEMO_STEPS[0];
+        document.querySelectorAll('[data-step]').forEach((b, i) => b.classList.toggle('is-active', i === idx));
+        const box = document.getElementById('demo-step-detail');
+        box.innerHTML = `
+          <div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;">
+              <span class="cue-badge" style="background:var(--crimson);">${st.badge}</span>
+              <a href="http://127.0.0.1:19477/?window=1" target="_blank" rel="noopener" style="font-family:var(--font-mono);font-size:11px;color:var(--crimson);text-decoration:none;font-weight:700;">Open Live App ↗</a>
+            </div>
+            <h3 style="margin:0 0 10px;font-size:18px;">${st.title}</h3>
+            <div style="font-size:11.5px;font-weight:800;text-transform:uppercase;color:var(--muted);margin-bottom:5px;">What to Click Live:</div>
+            <ul style="margin:0 0 12px;padding-left:18px;font-size:13px;color:var(--ink2);line-height:1.58;">
+              ${st.doLive.map((li) => `<li style="margin-bottom:5px;">${li}</li>`).join('')}
+            </ul>
+          </div>
+          <div>
+            <div style="background:var(--surface);border-left:3px solid var(--crimson);border-radius:8px;padding:10px 13px;font-size:12.5px;line-height:1.52;color:var(--ink);margin-bottom:12px;">
+              <b>Talk Track:</b> <i>${st.say}</i>
+            </div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn btn-primary" id="step-jump-btn">${st.jumpLabel}</button>
+            </div>
+          </div>
+        `;
+        document.getElementById('step-jump-btn').onclick = () => showSlide(st.jumpSlide);
+      }
+      document.querySelectorAll('[data-step]').forEach((btn) => {
+        btn.onclick = () => renderDemoStep(Number(btn.getAttribute('data-step') || 0));
+      });
+      renderDemoStep(0);
+
+      // Screenshot Lightbox Zoom
+      const lbEl = document.getElementById('shot-lightbox');
+      const lbImg = document.getElementById('lightbox-img');
+      const lbCap = document.getElementById('lightbox-caption');
+      document.querySelectorAll('[data-zoom-src]').forEach((wrap) => {
+        wrap.onclick = () => {
+          lbImg.src = wrap.getAttribute('data-zoom-src');
+          lbCap.textContent = wrap.getAttribute('data-zoom-title') || 'Mirchi Screenshot';
+          lbEl.classList.add('is-open');
+        };
+      });
+      document.getElementById('lightbox-close').onclick = () => lbEl.classList.remove('is-open');
+      lbEl.onclick = () => lbEl.classList.remove('is-open');
+
+      // Act 2 Architecture node inspector
+      const ARCH_INFO = {
+        keychain: {
+          tag: 'Credential Vault',
+          title: '🔐 macOS Login Keychain (Zero Disk Secrets)',
+          desc: 'Mirchi invokes /usr/bin/security to store and retrieve your personal xoxp- Slack token strictly under app.mirchi.slack-token in your macOS Login Keychain. Optional Gmail OAuth reads ~/.gmail-mcp read-only.'
+        },
+        engine: {
+          tag: 'Core Triage & Org Engine',
+          title: '⚙️ mirchi_engine.py — 100% Python 3 Stdlib',
+          desc: 'Combines conversation watermarks + search.messages <@uid> discovery for ALL channels, resolves @handles/emails/Slack IDs, discovers Depth 1/2 org hierarchies, and runs Passive Commitment Radar (⏰).'
+        },
+        council: {
+          tag: 'Adversarial Arbitration',
+          title: '⚖️ 2-Seat AI Council (Advocate vs. Skeptic)',
+          desc: 'Seat 1 argues why an item could block release or executive alignment; Seat 2 challenges broadcast noise, ServiceNow blasts, and passive CC readouts — outputting deterministic RED / YELLOW / GREEN / BLUE verdicts.'
+        },
+        sqlite: {
+          tag: 'Local Persistence',
+          title: '🗄️ ~/.mirchi/radar.sqlite + smriti_state.json',
+          desc: 'Stores thread states, Council rationales, channel watermarks, and pinned Smriti tasks locally with 0700 directory permissions so UI loads in <15ms and supports 1-click ↩ ACK & Close.'
+        },
+        server: {
+          tag: 'Zero-Trust Transport',
+          title: '🛡️ mirchi_server.py (127.0.0.1:19477)',
+          desc: 'Binds strictly to 127.0.0.1 and validates Host & Origin headers on every GET/POST (blocks DNS-rebinding attacks with HTTP 403). Includes lid-wake recovery for the 3-hour sweep cadence.'
+        },
+        swift: {
+          tag: 'Menu-Bar Experience',
+          title: '🌶️ MirchiBar.app — Notch-Safe Swift Shell',
+          desc: 'Verifies NSScreen.auxiliaryTopRightArea to avoid the MacBook camera notch, hosts S/L/MAX popover + detachable Desktop Window (⧉) + Floating Sticky (📌), and enables native ⌘C/⌘V editing.'
+        }
+      };
+
+      document.querySelectorAll('[data-arch]').forEach((node) => {
+        node.onclick = () => {
+          const info = ARCH_INFO[node.getAttribute('data-arch')];
+          if (!info) return;
+          document.getElementById('arch-tag').textContent = info.tag;
+          document.getElementById('arch-title').textContent = info.title;
+          document.getElementById('arch-desc').textContent = info.desc;
+        };
+      });
+
+      // Act 3 Interactive Split GitLab Heatmap Simulator
+      const SIM_SLACK = [
+        { c: 'RED', lead: true,  who: 'VP Product', chan: '#release-signoff', summary: 'Direct ask: Can QA confirm canary soak sign-off before 4pm cut? (Press S to pin to ☀ Smriti)' },
+        { c: 'RED', lead: true,  who: 'Sr. Director Eng', chan: '#inc-hotfix-warroom', summary: 'Asked you to notify once hotfix regression suite completes.' },
+        { c: 'RED', lead: false, who: 'Staff SRE', chan: '#prod-alerts', summary: 'Multi-turn blocker: Waiting on config flag confirmation.' },
+        { c: 'YELLOW', lead: false, who: 'You -> Partner PM (⏰ Commitment)', chan: 'DM · Passive Commitment Radar', summary: '⏰ Caught your silent promise: "I\'ll share the Q1 coverage delta tomorrow morning."' },
+        { c: 'YELLOW', lead: false, who: 'TPM Lead', chan: '#q4-planning', summary: 'Co-tagged with your Team DRI who posted "Investigating now".' },
+        { c: 'GREEN', lead: true, who: 'Group PM', chan: '#customer-esc', summary: 'Answered by your direct report (merged MR !4412) — ready for 1-click 👍 +1 ACK!' },
+        { c: 'BLUE', lead: false, who: 'Release Bot', chan: '#eng-announcements', summary: 'cc: awareness readout — quarantined in BLUE.' }
+      ];
+
+      const SIM_EMAIL = [
+        { c: 'RED', lead: true,  who: 'SVP Engineering', chan: 'To: Release Go/No-Go', summary: 'Direct To: email asking for final readiness confirmation.' },
+        { c: 'RED', lead: true,  who: 'Director PM', chan: 'Cc: 4-msg Escalation', summary: 'Active 4-message back-and-forth on Cc: where QA confirmation unblocks.' },
+        { c: 'YELLOW', lead: false, who: 'Partner Eng', chan: 'To: Staging Env Sync', summary: 'Team DRI replied on thread; tracking verification.' },
+        { c: 'BLUE', lead: false, who: 'IT Communication', chan: 'Broadcast · Pilot', summary: 'Mass "Action Required" IT blast automatically filtered to BLUE (never pollutes RED).' },
+        { c: 'BLUE', lead: false, who: 'Telemetry Digest', chan: 'Cc: Weekly Report', summary: 'Passive Cc: digest stored in BLUE for reference.' }
+      ];
+
+      let selSrc = 'slack';
+      let selIdx = 0;
+
+      function renderSimGrid(containerId, arr, srcKey) {
+        const root = document.getElementById(containerId);
+        const rows = 5, cols = 12;
+        let html = '';
+        for (let r = 0; r < rows; r++) {
+          let cells = '';
+          for (let c = 0; c < cols; c++) {
+            const idx = c * rows + r;
+            const it = arr[idx];
+            if (!it) {
+              cells += '<span class="hm-cell EMPTY"></span>';
+            } else {
+              const isSel = selSrc === srcKey && selIdx === idx;
+              cells += `<span class="hm-cell ${it.c} ${it.lead ? 'is-lead' : ''} ${isSel ? 'is-sel' : ''}" data-skey="${srcKey}" data-sidx="${idx}" title="[${srcKey.toUpperCase()} · ${it.c}] ${it.who}"></span>`;
+            }
+          }
+          html += `<div class="hm-row"><span class="hm-lbl">T${r + 1}</span>${cells}</div>`;
+        }
+        root.innerHTML = html;
+      }
+
+      function refreshSimulator() {
+        renderSimGrid('sim-grid-slack', SIM_SLACK, 'slack');
+        renderSimGrid('sim-grid-email', SIM_EMAIL, 'email');
+        const item = (selSrc === 'slack' ? SIM_SLACK : SIM_EMAIL)[selIdx] || SIM_SLACK[0];
+        const pillBg = selSrc === 'slack' ? 'var(--slack-soft)' : 'var(--email-soft)';
+        const pillFg = selSrc === 'slack' ? 'var(--slack)' : 'var(--email)';
+        document.getElementById('sim-inspector').innerHTML = `
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;flex-wrap:wrap;">
+              <span style="font-family:var(--font-mono);font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:999px;background:${pillBg};color:${pillFg};">${selSrc === 'slack' ? '💬 SLACK' : '✉️ EMAIL'}</span>
+              <span style="font-family:var(--font-mono);font-size:11px;font-weight:800;">Council ${item.c}</span>
+              ${item.lead ? '<span style="font-family:var(--font-mono);font-size:10.5px;font-weight:700;color:var(--slack);">◆ Exec / Leadership</span>' : ''}
+            </div>
+            <div style="font-weight:700;font-size:14px;">${item.chan} — <span style="font-weight:600;color:var(--ink2);">${item.who}</span></div>
+            <div style="font-size:12.5px;color:var(--ink2);margin-top:2px;">${item.summary}</div>
+          </div>
+          <div style="font-family:var(--font-mono);font-size:11px;color:var(--muted);">Click any heatmap square above to inspect</div>
+        `;
+
+        document.querySelectorAll('[data-skey]').forEach((el) => {
+          el.onclick = () => {
+            selSrc = el.getAttribute('data-skey');
+            selIdx = Number(el.getAttribute('data-sidx'));
+            refreshSimulator();
+          };
+        });
+      }
+
+      document.querySelectorAll('[data-sim-src]').forEach((btn) => {
+        btn.onclick = () => {
+          const mode = btn.getAttribute('data-sim-src');
+          document.querySelectorAll('[data-sim-src]').forEach((b) => b.classList.toggle('is-on', b === btn));
+          document.getElementById('sim-slack-box').style.opacity = (mode === 'email') ? '0.38' : '1';
+          document.getElementById('sim-email-box').style.opacity = (mode === 'slack') ? '0.38' : '1';
+          if (mode === 'slack') { selSrc = 'slack'; selIdx = 0; }
+          if (mode === 'email') { selSrc = 'email'; selIdx = 0; }
+          refreshSimulator();
+        };
+      });
+      refreshSimulator();
+
+      // Act 4 Interactive Org-Discovery Sandbox
+      let orgDepth = 1;
+      let approvedOrg = [
+        { h: '@priya.nair', role: '◆ Line Manager' },
+        { h: '@arjun.dev', role: 'Team DRI' },
+        { h: '@maya.qa', role: 'Team DRI' }
+      ];
+      const CAND_POOL_D1 = [
+        { h: '@kevin.pm', role: '◇ Peer PM Lead', d: 1 },
+        { h: '@elena.sre', role: '◇ Partner Eng Mgr', d: 1 },
+        { h: '@bot.alerts', role: 'Service Account', d: 1 }
+      ];
+      const CAND_POOL_D2 = [
+        { h: '@kevin.pm', role: '◇ Peer PM Lead', d: 1 },
+        { h: '@elena.sre', role: '◇ Partner Eng Mgr', d: 1 },
+        { h: '@vikram.vp', role: '◆ Skip-Level VP (Depth 2)', d: 2 },
+        { h: '@sarah.dir', role: '◆ Boss\'s Peer Director (Depth 2)', d: 2 },
+        { h: '@bot.alerts', role: 'Service Account', d: 1 }
+      ];
+      let excludedOrg = new Set();
+
+      function renderOrgSandbox() {
+        const pool = (orgDepth === 2 ? CAND_POOL_D2 : CAND_POOL_D1).filter(
+          (c) => !excludedOrg.has(c.h) && !approvedOrg.some((a) => a.h === c.h)
+        );
+        const candEl = document.getElementById('sim-org-candidates');
+        const actEl = document.getElementById('sim-org-active');
+        candEl.innerHTML = pool.length ? pool.map((c) => `
+          <span class="org-pill is-cand">
+            <span><b>${c.h}</b> <span style="opacity:0.75;">(${c.role})</span></span>
+            <button type="button" style="background:#16a34a;color:#fff;" data-org-add="${c.h}" data-org-role="${c.role}" title="Approve & Add">+</button>
+            <button type="button" style="background:#dc2626;color:#fff;" data-org-exc="${c.h}" title="Exclude permanently">✕</button>
+          </span>
+        `).join('') : '<span style="font-size:12px;color:var(--muted);">All candidates reviewed! Toggle Depth 2 or reset.</span>';
+
+        actEl.innerHTML = approvedOrg.map((a) => `
+          <span class="org-pill">
+            <span><b>${a.h}</b> <span style="opacity:0.75;">· ${a.role}</span></span>
+            <button type="button" style="background:rgba(220,38,38,0.2);color:var(--crimson);" data-org-rem="${a.h}" title="Remove cleanly">✕</button>
+          </span>
+        `).join('');
+
+        candEl.querySelectorAll('[data-org-add]').forEach((b) => {
+          b.onclick = () => {
+            approvedOrg.push({ h: b.getAttribute('data-org-add'), role: b.getAttribute('data-org-role') });
+            renderOrgSandbox();
+          };
+        });
+        candEl.querySelectorAll('[data-org-exc]').forEach((b) => {
+          b.onclick = () => {
+            excludedOrg.add(b.getAttribute('data-org-exc'));
+            renderOrgSandbox();
+          };
+        });
+        actEl.querySelectorAll('[data-org-rem]').forEach((b) => {
+          b.onclick = () => {
+            const h = b.getAttribute('data-org-rem');
+            approvedOrg = approvedOrg.filter((x) => x.h !== h);
+            excludedOrg.add(h);
+            renderOrgSandbox();
+          };
+        });
+      }
+      document.getElementById('sim-depth-1').onclick = function () {
+        orgDepth = 1;
+        this.classList.add('is-on');
+        document.getElementById('sim-depth-2').classList.remove('is-on');
+        renderOrgSandbox();
+      };
+      document.getElementById('sim-depth-2').onclick = function () {
+        orgDepth = 2;
+        this.classList.add('is-on');
+        document.getElementById('sim-depth-1').classList.remove('is-on');
+        renderOrgSandbox();
+      };
+      renderOrgSandbox();
+
+      // Copy buttons
+      document.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(btn.getAttribute('data-copy'));
+            const orig = btn.textContent;
+            btn.textContent = '✓ Copied';
+            setTimeout(() => { btn.textContent = orig; }, 1400);
+          } catch (_) {}
+        };
+      });
+    })();
+  </script>
+</body>
+</html>
