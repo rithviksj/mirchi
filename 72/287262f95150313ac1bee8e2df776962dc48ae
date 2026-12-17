@@ -1,0 +1,23 @@
+slack-app-manifest.yaml
+  s_5c604220a0faed::t_207e98ec1f7cee 1-26
+static/mirchi-radar.css
+  s_5c604220a0faed::t_7a15bf5f4e45a5 1-1834
+static/mirchi-radar.js
+  s_5c604220a0faed::t_36fcf0c2d6e10c 1-1811
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.24",
+  "base_commit_sha": "72287262f95150313ac1bee8e2df776962dc48ae",
+  "prompts": {},
+  "sessions": {
+    "s_5c604220a0faed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "4fcee328-1391-4711-9bbf-4e4598b4c2f2",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Rithvik Javgal <rjavgal@paloaltonetworks.com>"
+    }
+  }
+}
