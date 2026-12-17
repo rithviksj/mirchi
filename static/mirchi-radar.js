@@ -419,7 +419,22 @@
 
   function renderGitLabGridHtml(items, selectedItem, specCounts) {
     if (!items.length) {
-      return `<div style="height:100%;display:flex;align-items:center;justify-content:center;color:var(--sr-muted);">No items in active filter.</div>`;
+      const isIgnView = _colorFilter === 'IGNORED';
+      const emptyTitle = isIgnView
+        ? 'Viewing Muted / Ignored Threads (⊘)'
+        : 'No items match the active filter';
+      const emptySub = isIgnView
+        ? `${esc(specCounts.IGNORED || 0)} muted item(s) hidden from the priority heatmap — click below to return to your ${esc(specCounts.OPEN || 0)} open items (${esc(specCounts.RED || 0)} RED).`
+        : `Active filter hid all ${esc(specCounts.OPEN || 0)} open items.`;
+      return `
+        <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 14px;text-align:center;">
+          <div style="font-size:12px;font-weight:700;color:var(--sr-ink);">${emptyTitle}</div>
+          <div style="font-size:11px;color:var(--sr-muted);max-width:460px;">${emptySub}</div>
+          <button type="button" class="sr-btn sr-btn-primary" data-sr-color="OPEN" style="margin-top:2px;padding:4px 12px;font-size:11px;">
+            ← Show All Open (${esc(specCounts.OPEN || 0)})
+          </button>
+        </div>
+      `;
     }
     const rows = 5;
     const cols = Math.max(11, Math.ceil(items.length / rows));
@@ -521,10 +536,22 @@
   }
 
   function renderSplitGitLabHtml(data, selectedItem) {
+    if (_colorFilter === 'IGNORED') {
+      const allSpec = computeSpectrumCounts([].concat(data.threads || [], data.emails || []));
+      return `
+        <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 14px;text-align:center;">
+          <div style="font-size:12px;font-weight:700;color:var(--sr-ink);">Viewing Muted / Ignored Threads (⊘)</div>
+          <div style="font-size:11px;color:var(--sr-muted);max-width:460px;">${esc(allSpec.IGNORED || 0)} muted item(s) excluded from Slack &amp; Email heatmaps — click below to return to your ${esc(allSpec.OPEN || 0)} open items (${esc(allSpec.RED || 0)} RED).</div>
+          <button type="button" class="sr-btn sr-btn-primary" data-sr-color="OPEN" style="margin-top:2px;padding:4px 12px;font-size:11px;">
+            ← Show All Open (${esc(allSpec.OPEN || 0)})
+          </button>
+        </div>
+      `;
+    }
     const slackAll = sortItemsForHeatmap((data.threads || []).filter((t) => !t.ignored));
     const emailAll = sortItemsForHeatmap((data.emails || []).filter((t) => !t.ignored));
-    const slackItems = _colorFilter === 'IGNORED' ? [] : filterPool(slackAll);
-    const emailItems = _colorFilter === 'IGNORED' ? [] : filterPool(emailAll);
+    const slackItems = filterPool(slackAll);
+    const emailItems = filterPool(emailAll);
     const slackSpec = computeSpectrumCounts(slackAll);
     const emailSpec = computeSpectrumCounts(emailAll);
 
@@ -946,8 +973,8 @@
             <button type="button" class="sr-fchip ${_colorFilter === 'CLOSED' ? 'is-active' : ''}" data-sr-color="CLOSED" title="Closed threads">
               Done <span class="sr-fchip-num">${esc(specCounts.CLOSED)}</span>
             </button>
-            <button type="button" class="sr-fchip ${_colorFilter === 'IGNORED' ? 'is-active' : ''}" data-sr-color="IGNORED" title="Muted threads">
-              ⊘ <span class="sr-fchip-num">${esc(specCounts.IGNORED)}</span>
+            <button type="button" class="sr-fchip ${_colorFilter === 'IGNORED' ? 'is-active' : ''}" data-sr-color="IGNORED" title="Muted threads (click again or Open to return)">
+              ⊘ Muted <span class="sr-fchip-num">${esc(specCounts.IGNORED)}</span>
             </button>
           </div>
 
@@ -1163,6 +1190,9 @@
       btn.onclick = () => {
         _activeSubtab = btn.getAttribute('data-sr-subtab') || 'overview';
         _channelFilter = '';
+        if (_colorFilter === 'IGNORED' || _colorFilter === 'CLOSED') {
+          _colorFilter = 'OPEN';
+        }
         try { localStorage.setItem('mirchi.subtab.v8', _activeSubtab); } catch (_) {}
         renderWorkbench(el, _payload);
       };
@@ -1738,6 +1768,15 @@
       }
     });
   }
+
+  window.resetMirchiToOpenView = function () {
+    if (_colorFilter === 'IGNORED' || _colorFilter === 'CLOSED') {
+      _colorFilter = 'OPEN';
+      _personaFilter = 'ALL';
+      _commitOnly = false;
+      _channelFilter = '';
+    }
+  };
 
   window.loadMirchiRadar = async function (forceRefresh) {
     const el = document.getElementById('page-mirchi-radar');

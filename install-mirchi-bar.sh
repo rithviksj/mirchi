@@ -11,6 +11,7 @@ set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 APPLY=0
+BUILD_ONLY=0
 UNINSTALL=0
 PURGE=0
 VERIFY=0
@@ -29,6 +30,7 @@ LOCAL_SENTINEL="${DATA_HOME}/.uninstalled"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --apply) APPLY=1; shift ;;
+    --build-only) BUILD_ONLY=1; shift ;;
     --uninstall) UNINSTALL=1; shift ;;
     --purge|--purge-all) PURGE=1; shift ;;
     --verify|--status) VERIFY=1; shift ;;
@@ -175,6 +177,11 @@ swiftc -O "${SCRIPT_DIR}/mirchi-bar.swift" -framework Cocoa -framework WebKit -f
 rm -f "${SCRIPT_DIR}/mirchi-bar"
 echo "      Compiled & signed OK ($(du -h "${BIN_PATH}" | awk '{print $1}'), id=app.mirchi.menubar)."
 
+if [[ "${BUILD_ONLY}" -eq 1 ]]; then
+  echo "[BUILD-ONLY] MirchiBar.app compiled & signed cleanly."
+  exit 0
+fi
+
 if [[ "${APPLY}" -eq 0 ]]; then
   echo ""
   echo "[DRY-RUN] Binary compiled cleanly. Run with '--apply' to:"
@@ -200,23 +207,37 @@ else
   done
 fi
 
+PYTHON_BIN="/opt/homebrew/bin/python3"
+if [[ ! -x "${PYTHON_BIN}" ]]; then
+  PYTHON_BIN="$(command -v python3)"
+fi
+
 EXISTING_TOK="$(/usr/bin/security find-generic-password -a "${USER}" -s "app.mirchi.slack-token" -w 2>/dev/null || true)"
 HAS_KEYCHAIN_ITEM="$(/usr/bin/security find-generic-password -a "${USER}" -s "app.mirchi.slack-token" >/dev/null 2>&1 && echo 1 || echo 0)"
 if [[ "${HAS_KEYCHAIN_ITEM}" -eq 1 ]]; then
   echo "[2/3] Verified Slack token entry in macOS Login Keychain (app.mirchi.slack-token)."
-elif [[ -z "${EXISTING_TOK}" && -n "${SLACK_USER_TOKEN:-}" ]]; then
-  if /usr/bin/security add-generic-password -a "${USER}" -s "app.mirchi.slack-token" -w "${SLACK_USER_TOKEN}" -U >/dev/null 2>&1; then
-    echo "[2/3] Saved SLACK_USER_TOKEN into macOS Login Keychain (app.mirchi.slack-token)."
-  else
-    echo "[2/3] Keychain write skipped (non-interactive shell) — existing Keychain/Setup modal preserved."
-  fi
 else
-  echo "[2/3] No Keychain token yet — Mirchi Setup modal will guide you on first click!"
-fi
-
-PYTHON_BIN="/opt/homebrew/bin/python3"
-if [[ ! -x "${PYTHON_BIN}" ]]; then
-  PYTHON_BIN="$(command -v python3)"
+  # Auto-discover any existing local SLACK_USER_TOKEN / SLACK_GLOBAL_TOKEN / SLACK_RND_TOKEN from env or ~/.mcp/slack-credentials.env / ~/.claude.json
+  AUTO_IMPORT_STATUS="$("${PYTHON_BIN}" - "${SCRIPT_DIR}" <<'PY' 2>/dev/null || echo "NONE"
+import os, sys
+sys.path.insert(0, sys.argv[1])
+import mirchi_engine as eng
+toks = eng.discover_local_slack_tokens()
+saved = []
+if toks["primary"]:
+    if eng.keychain_set(eng.KEYCHAIN_SERVICE_SLACK, toks["primary"]):
+        saved.append(toks["primary_source"])
+if toks["rnd"]:
+    if eng.keychain_set(eng.KEYCHAIN_SERVICE_SLACK_RND, toks["rnd"]):
+        saved.append(toks["rnd_source"])
+print(", ".join(saved) if saved else "NONE")
+PY
+)"
+  if [[ "${AUTO_IMPORT_STATUS}" != "NONE" && -n "${AUTO_IMPORT_STATUS}" ]]; then
+    echo "[2/3] Auto-imported existing local Slack token(s) into macOS Login Keychain (${AUTO_IMPORT_STATUS})."
+  else
+    echo "[2/3] No Keychain token yet — click '⚡ Auto-Import Existing Local Token' or paste xoxp- in Mirchi Setup!"
+  fi
 fi
 
 cat > "${SRV_PLIST}" <<EOF
@@ -313,7 +334,9 @@ defaults write app.mirchi.menubar "NSStatusItem Visible app.mirchi.menubar.item"
 defaults write app.mirchi.menubar "NSStatusItem Preferred Position app.mirchi.menubar.item" -float 156
 
 # Write build stamp so any already-running MirchiBar (even under a sandboxed shell that blocks kickstart) hot-reloads cleanly
-stat -f%m "${BIN_PATH}" > "${DATA_HOME}/relaunch-bar.stamp" 2>/dev/null || true
+if ! (stat -f%m "${BIN_PATH}" > "${DATA_HOME}/relaunch-bar.stamp") 2>/dev/null; then
+  curl -fsS -X POST "http://127.0.0.1:${PORT}/api/admin/reload" >/dev/null 2>&1 || true
+fi
 
 launchctl enable "gui/${UID_NUM}/app.mirchi.server" 2>/dev/null || true
 launchctl enable "gui/${UID_NUM}/app.mirchi.bar" 2>/dev/null || true

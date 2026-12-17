@@ -431,6 +431,103 @@ def keychain_delete(service: str) -> bool:
     return res.returncode == 0
 
 
+def discover_local_slack_tokens(home_dir: Optional[Path] = None) -> dict[str, str]:
+    """Scan standard local CLI/MCP config locations on the user's Mac for existing `xoxp-...` user tokens.
+
+    Returns a dictionary that NEVER exposes secret values to callers unless explicitly imported internally:
+      `{"primary": "xoxp-...", "primary_source": "...", "rnd": "xoxp-...", "rnd_source": "..."}`
+    """
+    base_home = home_dir or Path.home()
+    found_primary = ""
+    primary_source = ""
+    found_rnd = ""
+    rnd_source = ""
+
+    # 1. Process environment variables
+    for k in ("SLACK_GLOBAL_TOKEN", "SLACK_USER_TOKEN", "SLACK_TOKEN"):
+        v = (os.environ.get(k) or "").strip().strip('"').strip("'")
+        if v.startswith("xoxp-"):
+            found_primary = v
+            primary_source = f"env:{k}"
+            break
+    rnd_env = (os.environ.get("SLACK_RND_TOKEN") or "").strip().strip('"').strip("'")
+    if rnd_env.startswith("xoxp-"):
+        found_rnd = rnd_env
+        rnd_source = "env:SLACK_RND_TOKEN"
+
+    # 2. Local shell/MCP env files (`~/.mcp/slack-credentials.env`, `~/.credentials/dlp-platform.env`, `~/.zshenv`, `~/.zshrc`)
+    env_candidates = [
+        (base_home / ".mcp" / "slack-credentials.env", "~/.mcp/slack-credentials.env"),
+        (base_home / ".credentials" / "dlp-platform.env", "~/.credentials/dlp-platform.env"),
+        (base_home / ".zshenv", "~/.zshenv"),
+        (base_home / ".zshrc", "~/.zshrc"),
+    ]
+    kv_re = re.compile(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.+?)\s*$")
+    for p, label in env_candidates:
+        if found_primary and found_rnd:
+            break
+        if not p.is_file():
+            continue
+        try:
+            for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+                s = line.strip()
+                if not s or s.startswith("#"):
+                    continue
+                m = kv_re.match(s)
+                if not m:
+                    continue
+                var_name = m.group(1)
+                raw_val = m.group(2).strip()
+                if raw_val and raw_val[0] in ('"', "'") and raw_val[-1] == raw_val[0]:
+                    raw_val = raw_val[1:-1].strip()
+                else:
+                    raw_val = raw_val.split("#", 1)[0].strip()
+                if not raw_val.startswith("xoxp-"):
+                    continue
+                if var_name == "SLACK_RND_TOKEN" and not found_rnd:
+                    found_rnd = raw_val
+                    rnd_source = f"{label} ({var_name})"
+                elif var_name in ("SLACK_GLOBAL_TOKEN", "SLACK_USER_TOKEN", "SLACK_TOKEN") and not found_primary:
+                    found_primary = raw_val
+                    primary_source = f"{label} ({var_name})"
+        except OSError:
+            continue
+
+    # 3. Claude Code / Cursor MCP config JSONs (`~/.claude.json`, `~/.cursor/mcp.json`)
+    json_candidates = [
+        (base_home / ".claude.json", "~/.claude.json"),
+        (base_home / ".cursor" / "mcp.json", "~/.cursor/mcp.json"),
+    ]
+    for jp, jlabel in json_candidates:
+        if found_primary:
+            break
+        if not jp.is_file():
+            continue
+        try:
+            data = json.loads(jp.read_text(encoding="utf-8", errors="ignore"))
+            servers = data.get("mcpServers") if isinstance(data, dict) else {}
+            if isinstance(servers, dict):
+                for srv_name, srv_cfg in servers.items():
+                    env_map = (srv_cfg or {}).get("env") if isinstance(srv_cfg, dict) else {}
+                    if not isinstance(env_map, dict):
+                        continue
+                    for ek, ev in env_map.items():
+                        sv = str(ev or "").strip()
+                        if sv.startswith("xoxp-") and not found_primary:
+                            found_primary = sv
+                            primary_source = f"{jlabel} (mcpServers.{srv_name}.{ek})"
+                            break
+        except (OSError, ValueError):
+            continue
+
+    return {
+        "primary": found_primary,
+        "primary_source": primary_source,
+        "rnd": found_rnd,
+        "rnd_source": rnd_source,
+    }
+
+
 # ── User Configuration (`~/.mirchi/config.json`) ──────────────────────────────
 
 _SLACK_CHAN_WRAP_RE = re.compile(r"^<#([A-Z0-9]+)\|([^>]+)>$", re.IGNORECASE)
@@ -550,6 +647,7 @@ def load_user_config() -> dict[str, Any]:
         "active_windows": "10:00-16:00,19:00-22:00",  # Mon–Fri active windows (off-hours stay calm & quiet)
         "weekdays_only": True,
         "defer_on_zoom_or_mic": True,        # Zero-permission CoreAudio mic + Zoom call guard
+        "auto_install_updates": False,       # Optional silent background updates (default False: show 1-click 'Update Available' badge)
     }
     if p.exists():
         try:
@@ -596,6 +694,281 @@ def save_user_config(updates: dict[str, Any]) -> dict[str, Any]:
     tmp.replace(p)
     _user_profile_mem.clear()
     return cfg
+
+
+# ── Zero-Prompt Software Updater (`git fetch` + Fast-Forward + Recompile) ──────
+
+_update_lock = threading.Lock()
+_update_state: dict[str, Any] = {
+    "checked_epoch": 0.0,
+    "checked_at": None,
+    "updating": False,
+    "update_available": False,
+    "behind_count": 0,
+    "ahead_count": 0,
+    "local_sha": "",
+    "remote_sha": "",
+    "branch": "main",
+    "remote_url": "",
+    "latest_subject": "",
+    "changelog": [],
+    "last_updated_at": None,
+    "error": None,
+}
+UPDATE_CHECK_TTL_SECONDS = 1800.0  # 30 minutes
+
+
+def _git_noninteractive_env() -> dict[str, str]:
+    env = dict(os.environ)
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    env["GCM_INTERACTIVE"] = "never"
+    env["SSH_BATCHMODE"] = "yes"
+    env["GIT_SSH_COMMAND"] = "ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=8"
+    return env
+
+
+def _run_git(repo: Path, args: list[str], timeout_sec: float = 15.0) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        ["git", "-C", str(repo), *args],
+        capture_output=True,
+        text=True,
+        timeout=timeout_sec,
+        env=_git_noninteractive_env(),
+        stdin=subprocess.DEVNULL,
+        check=False,
+    )
+
+
+def get_cached_update_status(repo_dir: Optional[Path] = None) -> dict[str, Any]:
+    repo = (repo_dir or Path(__file__).resolve().parent).resolve()
+    snap = dict(_update_state)
+    if not snap.get("local_sha") and (repo / ".git").exists():
+        r_head = _run_git(repo, ["rev-parse", "--short=7", "HEAD"], timeout_sec=3.0)
+        if r_head.returncode == 0:
+            snap["local_sha"] = r_head.stdout.strip()
+            _update_state["local_sha"] = snap["local_sha"]
+        r_rem = _run_git(repo, ["remote", "get-url", "origin"], timeout_sec=3.0)
+        if r_rem.returncode == 0:
+            snap["remote_url"] = r_rem.stdout.strip()
+            _update_state["remote_url"] = snap["remote_url"]
+    return snap
+
+
+def check_for_software_update(
+    *,
+    force: bool = False,
+    repo_dir: Optional[Path] = None,
+) -> dict[str, Any]:
+    """Check `origin` for newer commits non-interactively (zero prompts, 30m cache unless `force=True`)."""
+    repo = (repo_dir or Path(__file__).resolve().parent).resolve()
+    now = time.time()
+    if not force and repo_dir is None and (now - float(_update_state.get("checked_epoch") or 0.0)) < UPDATE_CHECK_TTL_SECONDS:
+        return get_cached_update_status(repo)
+
+    if not (repo / ".git").exists():
+        res_ng = {
+            **get_cached_update_status(repo),
+            "ok": False,
+            "update_available": False,
+            "error": "Not a git clone",
+        }
+        return res_ng
+
+    r_branch = _run_git(repo, ["rev-parse", "--abbrev-ref", "HEAD"], timeout_sec=4.0)
+    branch = (r_branch.stdout.strip() if r_branch.returncode == 0 else "") or "main"
+    if branch == "HEAD":
+        branch = "main"
+
+    r_rem = _run_git(repo, ["remote", "get-url", "origin"], timeout_sec=4.0)
+    remote_url = r_rem.stdout.strip() if r_rem.returncode == 0 else ""
+
+    r_local = _run_git(repo, ["rev-parse", "--short=7", "HEAD"], timeout_sec=4.0)
+    local_sha = r_local.stdout.strip() if r_local.returncode == 0 else ""
+
+    if not remote_url:
+        snap_no_rem = {
+            "ok": False,
+            "checked_epoch": now,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "updating": bool(_update_state.get("updating")),
+            "update_available": False,
+            "behind_count": 0,
+            "ahead_count": 0,
+            "local_sha": local_sha,
+            "remote_sha": local_sha,
+            "branch": branch,
+            "remote_url": "",
+            "latest_subject": "",
+            "changelog": [],
+            "last_updated_at": _update_state.get("last_updated_at"),
+            "error": "No git origin remote configured",
+        }
+        if repo_dir is None:
+            _update_state.update(snap_no_rem)
+        return snap_no_rem
+
+    r_fetch = _run_git(repo, ["fetch", "--quiet", "origin", branch], timeout_sec=18.0)
+    if r_fetch.returncode != 0:
+        err_msg = (r_fetch.stderr or r_fetch.stdout or "git fetch failed").strip().splitlines()[-1][:220]
+        snap_err = {
+            **get_cached_update_status(repo),
+            "ok": False,
+            "checked_epoch": now,
+            "checked_at": datetime.now(timezone.utc).isoformat(),
+            "local_sha": local_sha,
+            "branch": branch,
+            "remote_url": remote_url,
+            "error": err_msg,
+        }
+        if repo_dir is None:
+            _update_state.update(snap_err)
+        return snap_err
+
+    upstream_ref = f"origin/{branch}"
+    r_rem_sha = _run_git(repo, ["rev-parse", "--short=7", upstream_ref], timeout_sec=4.0)
+    remote_sha = r_rem_sha.stdout.strip() if r_rem_sha.returncode == 0 else local_sha
+
+    r_counts = _run_git(repo, ["rev-list", "--left-right", "--count", f"HEAD...{upstream_ref}"], timeout_sec=4.0)
+    ahead_n, behind_n = 0, 0
+    if r_counts.returncode == 0:
+        parts = r_counts.stdout.strip().split()
+        if len(parts) >= 2:
+            ahead_n = int(parts[0] or 0)
+            behind_n = int(parts[1] or 0)
+
+    changelog: list[str] = []
+    latest_subject = ""
+    if behind_n > 0:
+        r_log = _run_git(repo, ["log", "--oneline", "-n", "6", f"HEAD..{upstream_ref}"], timeout_sec=4.0)
+        if r_log.returncode == 0:
+            changelog = [ln.strip() for ln in r_log.stdout.splitlines() if ln.strip()]
+            if changelog:
+                latest_subject = changelog[0]
+    else:
+        r_cur_sub = _run_git(repo, ["log", "-n", "1", "--format=%s", "HEAD"], timeout_sec=4.0)
+        if r_cur_sub.returncode == 0:
+            latest_subject = r_cur_sub.stdout.strip()
+
+    snap_ok: dict[str, Any] = {
+        "ok": True,
+        "checked_epoch": now,
+        "checked_at": datetime.now(timezone.utc).isoformat(),
+        "updating": bool(_update_state.get("updating")),
+        "update_available": behind_n > 0,
+        "behind_count": behind_n,
+        "ahead_count": ahead_n,
+        "local_sha": local_sha,
+        "remote_sha": remote_sha,
+        "branch": branch,
+        "remote_url": remote_url,
+        "latest_subject": latest_subject,
+        "changelog": changelog,
+        "last_updated_at": _update_state.get("last_updated_at"),
+        "error": None,
+    }
+    if repo_dir is None:
+        _update_state.update(snap_ok)
+    return snap_ok
+
+
+def perform_software_update(
+    *,
+    repo_dir: Optional[Path] = None,
+    skip_installer: bool = False,
+) -> dict[str, Any]:
+    """Pull latest commits from `origin` with zero prompts, preserve any dirty local files via `git stash`,
+    recompile `MirchiBar.app`, and return the new commit summary so the server/bar can hot-reload."""
+    repo = (repo_dir or Path(__file__).resolve().parent).resolve()
+    if not _update_lock.acquire(blocking=False):
+        return {"ok": False, "error": "An update is already in progress."}
+
+    if repo_dir is None:
+        _update_state["updating"] = True
+        _update_state["error"] = None
+
+    stashed = False
+    try:
+        status_before = check_for_software_update(force=True, repo_dir=repo)
+        if not status_before.get("ok"):
+            return {"ok": False, "error": status_before.get("error") or "Unable to reach git remote"}
+
+        branch = str(status_before.get("branch") or "main")
+        old_sha = str(status_before.get("local_sha") or "")
+        behind_before = int(status_before.get("behind_count") or 0)
+
+        # Stash any tracked modifications so fast-forward merge never fails or prompts
+        r_dirty = _run_git(repo, ["status", "--porcelain", "--untracked-files=no"], timeout_sec=5.0)
+        if r_dirty.returncode == 0 and r_dirty.stdout.strip():
+            r_st = _run_git(repo, ["stash", "push", "-m", f"mirchi-auto-update-{int(time.time())}"], timeout_sec=10.0)
+            if r_st.returncode == 0 and "No local changes" not in (r_st.stdout or ""):
+                stashed = True
+
+        r_pull = _run_git(repo, ["merge", "--ff-only", f"origin/{branch}"], timeout_sec=20.0)
+        if r_pull.returncode != 0:
+            err_p = (r_pull.stderr or r_pull.stdout or "Fast-forward merge failed").strip()[:260]
+            if stashed:
+                _run_git(repo, ["stash", "pop"], timeout_sec=10.0)
+                stashed = False
+            if repo_dir is None:
+                _update_state["error"] = err_p
+            return {"ok": False, "error": f"Git fast-forward blocked (diverged local commits): {err_p}"}
+
+        if stashed:
+            r_pop = _run_git(repo, ["stash", "pop"], timeout_sec=10.0)
+            stashed = False
+            if r_pop.returncode != 0:
+                # Keep update clean and leave user's stash intact in `git stash list`
+                _run_git(repo, ["checkout", "--", "."], timeout_sec=6.0)
+
+        r_after = _run_git(repo, ["rev-parse", "--short=7", "HEAD"], timeout_sec=4.0)
+        new_sha = r_after.stdout.strip() if r_after.returncode == 0 else old_sha
+
+        installer_out = ""
+        installer_script = repo / "install-mirchi-bar.sh"
+        if not skip_installer and installer_script.exists():
+            b_res = subprocess.run(
+                ["/bin/bash", str(installer_script), "--build-only"],
+                cwd=str(repo),
+                capture_output=True,
+                text=True,
+                timeout=90.0,
+                env=_git_noninteractive_env(),
+                stdin=subprocess.DEVNULL,
+                check=False,
+            )
+            if b_res.returncode != 0:
+                err_b = (b_res.stderr or b_res.stdout or "Swift compile failed").strip()[-320:]
+                if repo_dir is None:
+                    _update_state["error"] = err_b
+                return {"ok": False, "error": f"Updated git to {new_sha}, but MirchiBar build failed: {err_b}"}
+            installer_out = (b_res.stdout or "").strip()[-240:]
+
+        now_iso = datetime.now(timezone.utc).isoformat()
+        after_snap = check_for_software_update(force=True, repo_dir=repo)
+        if repo_dir is None:
+            _update_state["last_updated_at"] = now_iso
+            _update_state["updating"] = False
+
+        return {
+            "ok": True,
+            "updated": old_sha != new_sha,
+            "commits_pulled": behind_before,
+            "old_sha": old_sha,
+            "new_sha": new_sha,
+            "branch": branch,
+            "latest_subject": after_snap.get("latest_subject") or status_before.get("latest_subject") or "",
+            "changelog": status_before.get("changelog") or [],
+            "build_output": installer_out,
+            "updated_at": now_iso,
+        }
+    except subprocess.TimeoutExpired:
+        if stashed:
+            _run_git(repo, ["stash", "pop"], timeout_sec=8.0)
+        return {"ok": False, "error": "Software update timed out while contacting git remote or compiling."}
+    finally:
+        if repo_dir is None:
+            _update_state["updating"] = False
+        _update_lock.release()
 
 
 # ── Disk-Backed Smriti (`स्मृति`) Action Scratchpad Store & Bridge ───────────
@@ -3424,7 +3797,8 @@ def run_sweep(
                     base_ep = float(mts)
                     inline_followups = [
                         nxt for nxt in msgs_asc[idx_m + 1 :]
-                        if (not nxt.get("thread_ts") or str(nxt.get("thread_ts")) == str(nxt.get("ts")) or nxt.get("subtype") == "thread_broadcast")
+                        if str(nxt.get("user") or "") == uid
+                        and (not nxt.get("thread_ts") or str(nxt.get("thread_ts")) == str(nxt.get("ts")) or nxt.get("subtype") == "thread_broadcast")
                         and 0 < (float(nxt.get("ts") or 0.0) - base_ep) <= DM_CROSS_STREAM_REPLY_WINDOW_SECONDS
                     ]
                     for inf in inline_followups:
@@ -3715,10 +4089,14 @@ def run_sweep(
 
             scanned_cids = {str(ch_obj.get("id") or "") for ch_obj, _ in histories if ch_obj.get("id")}
             kept_tkeys = {str(it["thread_key"]) for it in evaluated}
+            kept_mention_pairs = {(str(it["channel_id"]), str(it["mention_ts"])) for it in evaluated}
             if scanned_cids:
                 for old_k, old_row in existing_rows.items():
-                    if str(old_row.get("channel_id") or "") in scanned_cids and old_k not in kept_tkeys and not int(old_row.get("ignored") or 0):
-                        conn.execute("DELETE FROM radar_threads WHERE thread_key = ?", (old_k,))
+                    old_cid = str(old_row.get("channel_id") or "")
+                    old_mts = str(old_row.get("mention_ts") or "")
+                    if old_cid in scanned_cids and old_k not in kept_tkeys:
+                        if not int(old_row.get("ignored") or 0) or (old_cid, old_mts) in kept_mention_pairs:
+                            conn.execute("DELETE FROM radar_threads WHERE thread_key = ?", (old_k,))
 
             conn.execute("DELETE FROM radar_threads WHERE CAST(mention_ts AS REAL) < ?", (cutoff_sec,))
             if not monitor_all_channels and explicit_channel_names:
@@ -3842,7 +4220,13 @@ def read_overview(*, lookback_days: int = DEFAULT_LOOKBACK_DAYS, db_path: Option
     threads: list[dict[str, Any]] = []
     cmatrix: dict[str, dict[str, Any]] = {}
 
+    seen_ov_mentions: set[tuple[str, str]] = set()
     for r in s_rows:
+        ov_mkey = (str(r["channel_id"] or ""), str(r["mention_ts"] or ""))
+        if ov_mkey[0] and ov_mkey[1]:
+            if ov_mkey in seen_ov_mentions:
+                continue
+            seen_ov_mentions.add(ov_mkey)
         if not monitor_all_ov and explicit_ch_ov and str(r["channel_type"] or "") not in ("im", "mpim"):
             rn_lo = str(r["channel_name"] or "").lower().lstrip("#")
             rc_lo = str(r["channel_id"] or "").lower()

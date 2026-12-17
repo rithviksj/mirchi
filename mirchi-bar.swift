@@ -114,6 +114,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var oldestRedHours: Double = 0.0
     private var ackCount: Int = 0
     private var smritiOpenCount: Int = 0
+    private var updateAvailable: Bool = false
+    private var updateBehindCount: Int = 0
     private var appMode: String = "mirchi_only"
     private var autoPopupEnabled: Bool = true
     private var autoPopupIntervalMinutes: Int = 60
@@ -412,6 +414,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let now = Date().timeIntervalSince1970
         let home = ProcessInfo.processInfo.environment["MIRCHI_HOME"]
             ?? ((ProcessInfo.processInfo.environment["HOME"] ?? NSHomeDirectory()) + "/.mirchi")
+        let exePath = Bundle.main.executablePath ?? CommandLine.arguments.first ?? ""
+        if !exePath.isEmpty,
+           let attrs = try? FileManager.default.attributesOfItem(atPath: exePath),
+           let dt = attrs[.modificationDate] as? Date {
+            let curStamp = String(Int(dt.timeIntervalSince1970))
+            if barBuildStamp != "0" && curStamp != barBuildStamp {
+                fputs("[mirchi-bar] binary mtime changed (\(curStamp) != \(barBuildStamp)) — exiting cleanly for LaunchAgent reload\n", stderr)
+                exit(0)
+            }
+        }
         let relaunchSentinel = home + "/relaunch-bar.stamp"
         if let rawReq = try? String(contentsOfFile: relaunchSentinel, encoding: .utf8).trimmingCharacters(in: .whitespacesAndNewlines),
            !rawReq.isEmpty,
@@ -965,8 +977,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func ensureWebViewLoaded() {
         if let currentURL = webView.url, currentURL.host == "127.0.0.1" {
-            // Keep existing loaded state snappy; trigger live refresh in JS
-            webView.evaluateJavaScript("if (window.loadMirchiRadar && window.MirchiAppState && window.MirchiAppState.appMode !== 'smriti_only') window.loadMirchiRadar(false); if (window.notifySmritiIframeRefresh) window.notifySmritiIframeRefresh();", completionHandler: nil)
+            // Keep existing loaded state snappy; trigger live refresh in JS (and reset sticky Muted/Done filter so re-opening always shows Open items!)
+            webView.evaluateJavaScript("if (window.resetMirchiToOpenView) window.resetMirchiToOpenView(); if (window.loadMirchiRadar && window.MirchiAppState && window.MirchiAppState.appMode !== 'smriti_only') window.loadMirchiRadar(false); if (window.notifySmritiIframeRefresh) window.notifySmritiIframeRefresh();", completionHandler: nil)
         } else {
             webView.load(URLRequest(url: serverURL))
         }
@@ -1215,6 +1227,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         menu.addItem(guardItem)
 
         menu.addItem(NSMenuItem.separator())
+        let updTitle = updateAvailable
+            ? "⬆ Update Available (\(max(1, updateBehindCount)) new) — Click to Install Now"
+            : "⬆ Update Mirchi Software (Pull Latest)"
+        menu.addItem(NSMenuItem(title: updTitle, action: #selector(triggerSoftwareUpdateAction), keyEquivalent: "u"))
         menu.addItem(NSMenuItem(title: "Scan Slack & Email Now", action: #selector(triggerScanAction), keyEquivalent: "r"))
         menu.addItem(NSMenuItem(title: "📖 Open User Guide (/guide)", action: #selector(openGuideAction), keyEquivalent: "g"))
         menu.addItem(NSMenuItem(title: "📄 Open PDF Guide (/guide.pdf)", action: #selector(openGuidePDFAction), keyEquivalent: "p"))
@@ -1321,6 +1337,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
+    @objc private func triggerSoftwareUpdateAction() {
+        openPanelAction()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) { [weak self] in
+            self?.webView.evaluateJavaScript("if (window.triggerMirchiSoftwareUpdate) window.triggerMirchiSoftwareUpdate();", completionHandler: nil)
+        }
+    }
+
     @objc private func triggerScanAction() {
         guard let url = URL(string: "http://127.0.0.1:\(serverPort)/api/mirchi/scan") else { return }
         var req = URLRequest(url: url)
@@ -1362,6 +1385,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             let mode = obj["app_mode"] as? String ?? "mirchi_only"
             let sm = obj["smriti"] as? [String: Any]
             let smOpen = sm?["open_tasks"] as? Int ?? 0
+            let upd = obj["update"] as? [String: Any]
+            let updAvail = upd?["update_available"] as? Bool ?? false
+            let updBehind = upd?["behind_count"] as? Int ?? 0
 
             let autoEn = sched?["auto_popup_enabled"] as? Bool ?? self.autoPopupEnabled
             let autoMins = sched?["auto_popup_interval_minutes"] as? Int ?? self.autoPopupIntervalMinutes
@@ -1377,6 +1403,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 self.ackCount = a
                 self.appMode = mode
                 self.smritiOpenCount = smOpen
+                self.updateAvailable = updAvail
+                self.updateBehindCount = updBehind
                 self.autoPopupEnabled = autoEn
                 self.autoPopupIntervalMinutes = max(10, autoMins)
                 if !winSpec.trimmingCharacters(in: .whitespaces).isEmpty {

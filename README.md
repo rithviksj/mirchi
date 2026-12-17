@@ -56,7 +56,9 @@ cd mirchi
 
 1. Click the **Red Chili (`🌶️`)** icon in your macOS menu bar.
 2. **Want pure offline sticky notes first?** Click **`Use ☀ Smriti Only`** — zero tokens needed!
-3. **Want full Slack triage?** Paste your personal Slack `xoxp-...` token (create one in 45s using `slack-app-manifest.yaml` at `https://api.slack.com/apps`) + click **`⚡ Scan Org & Peers`** / **`👥 Scan Team`** $\rightarrow$ **Save to Keychain & Scan**.
+3. **Want full Slack triage?**
+   - **0-Second Fast Path:** If you already configured a Slack `xoxp-...` token for Claude Code / Slack MCP (`~/.mcp/slack-credentials.env` or `~/.claude.json`), `./install-mirchi-bar.sh --apply` or **`⚡ 1-Click Auto-Import Token`** inside `⚙ Setup` imports it straight into macOS Keychain automatically!
+   - **New App:** Open `https://api.slack.com/apps?new_app=1` $\rightarrow$ **Paste a manifest** $\rightarrow$ **YAML** tab (`slack-app-manifest.yaml`) $\rightarrow$ **Request to Workspace Install** $\rightarrow$ copy `xoxp-...` $\rightarrow$ click **`⚡ Scan Org`** / **`👥 Scan Team`** $\rightarrow$ **Save to Keychain & Scan**.
 4. **Want Gmail `To:` vs. `Cc:` scan too (Optional)?** If `~/.gmail-mcp/gcp-oauth.keys.json` + `credentials.json` exist on your Mac (standard Gmail MCP setup), Mirchi **auto-detects them with zero extra config** (`gmail_connected: true`). On a fresh Mac, create a Google Cloud Desktop OAuth client saved to `~/.gmail-mcp/gcp-oauth.keys.json` and run `npx -y @gongrzhe/server-gmail-autoauth-mcp auth` once — Mirchi will sweep `in:inbox newer_than:14d`, grade personal `To:` & active back-and-forth threads `RED`, teammate replies `GREEN`, promises `YELLOW ⏰`, and mass `Cc:`/broadcasts `BLUE`.
 
 ---

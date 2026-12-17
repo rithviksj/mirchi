@@ -62,40 +62,42 @@ Look up at your **top-right macOS menu bar** — you will immediately see the **
 
 ![Step 1 — Mirchi Menu-Bar Red Chili Icon](screenshots/step1-menubar-chili.png)
 
-### Step 2 — Get Your Personal Slack Token (One-Time, ~45 Seconds)
-*(Skip if you already have a personal `xoxp-...` Slack token in your Keychain!)*
-1. Open **`https://api.slack.com/apps`** in your browser and click **Create New App** $\rightarrow$ **From an app manifest**.
-2. Pick your Slack workspace, switch to the **YAML** tab, and copy-paste the manifest below (or run `pbcopy < slack-app-manifest.yaml` / click **`📋 Copy slack-app-manifest.yaml`** inside Mirchi `⚙ Setup` or `/guide`):
-   ```yaml
-   display_information:
-     name: Mirchi Personal Radar
-     description: Local macOS Menu-Bar Slack & Email Attention + 2-Seat Council Radar (127.0.0.1 + Keychain)
-     background_color: "#9f2f37"
-   oauth_config:
-     scopes:
-       user:
-         - channels:read
-         - channels:history
-         - groups:read
-         - groups:history
-         - im:read
-         - im:history
-         - mpim:read
-         - mpim:history
-         - search:read
-         - users:read
-         - users:read.email
-         - chat:write
-   settings:
-     org_deploy_enabled: false
-     socket_mode_enabled: false
-     token_rotation_enabled: false
-   ```
-3. Click **Create** $\rightarrow$ **Install to Workspace** $\rightarrow$ **Allow**.
-4. Copy the **User OAuth Token** (starts with `xoxp-...`).
-   - *Note:* The manifest has **zero** external webhook URLs. It includes read-only conversation scopes plus `search:read` so `Channels to Monitor = ALL` can instantly discover `<@your_uid>` mentions even in channels with high background chatter.
+### Step 2 — Connect Your Personal Slack Token (0-Second Fast Path or New Manifest)
+- **Option A — Zero-Wait Fast Path (Already Set Up Claude Code / Slack MCP?):**
+  - If you already configured Slack MCP locally, `./install-mirchi-bar.sh --apply` (or clicking **`⚡ 1-Click Auto-Import Token`** inside `🌶️ -> ⚙ Setup`) automatically imports your existing `xoxp-...` token from `~/.mcp/slack-credentials.env` or `~/.claude.json` into macOS Login Keychain!
+  - Or open your existing app at `https://api.slack.com/apps` $\rightarrow$ **OAuth & Permissions** $\rightarrow$ copy **User OAuth Token (`xoxp-...`)**.
+- **Option B — Create a New Personal App (`https://api.slack.com/apps?new_app=1`):**
+  1. Click **Create New App** $\rightarrow$ **Paste a manifest** $\rightarrow$ **Continue**.
+  2. Switch to the **YAML** tab, paste the 11-scope allowlist manifest below (or click **`📋 Copy slack-app-manifest.yaml`** in `⚙ Setup` / `/guide`), select **Global** (primary) or **RND**, and click **Next** $\rightarrow$ **Create**:
+     ```yaml
+     display_information:
+       name: Mirchi Personal Radar
+       description: Local macOS Menu-Bar Slack & Email Radar
+       background_color: "#9f2f37"
+     oauth_config:
+       scopes:
+         user:
+           - channels:history
+           - channels:read
+           - chat:write
+           - groups:history
+           - groups:read
+           - im:history
+           - im:write
+           - mpim:history
+           - mpim:write
+           - users:read
+           - users:read.email
+       pkce_enabled: false
+     settings:
+       org_deploy_enabled: false
+       socket_mode_enabled: false
+       token_rotation_enabled: false
+     ```
+  3. Open **OAuth & Permissions** $\rightarrow$ click **Request to Workspace Install** $\rightarrow$ submit a 1-line note (*"Personal Slack triage"*).
+  4. Once Slackbot notifies approval, click **Install** $\rightarrow$ **Allow** $\rightarrow$ copy **User OAuth Token (`xoxp-...`)**. *(Do **not** use `xoxe-` App Configuration Tokens — those only edit app manifests and expire in 12h.)*
 
-![Step 2 — Slack App Manifest YAML & User Token](screenshots/step2-slack-manifest.png)
+![6-Step Slack App Manifest Walkthrough](screenshots/slack-setup-6step-strip.png)
 
 ### Step 3 — Paste Into Mirchi Keychain Setup
 1. **Left-click** the **Red Chili (`🌶️`)** icon in your macOS menu bar (and click `⚙ Team & Keychain Setup` anytime to edit).

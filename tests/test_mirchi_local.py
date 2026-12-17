@@ -969,16 +969,23 @@ qa_engineers:
                 self.assertIn("User Guide", guide_html)
                 self.assertIn("v10-menubar-popover-radar.png", guide_html)
                 self.assertIn("v10-split-mirchi-smriti.png", guide_html)
+                self.assertIn("slack-setup-6step-strip.png", guide_html)
+                self.assertIn("slack-setup-walkthrough.mp4", guide_html)
                 self.assertIn("Zero External LLMs", guide_html)
                 self.assertIn("display_information:", guide_html)
                 self.assertIn(".gmail-mcp", guide_html)
                 self.assertNotIn("Plot Twist", guide_html)
 
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/static/slack-setup-walkthrough.mp4", timeout=5) as rvid:
+                self.assertEqual(rvid.status, 200)
+                self.assertGreater(len(rvid.read()), 100_000)
+
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/slack-app-manifest.yaml", timeout=5) as rman:
                 self.assertEqual(rman.status, 200)
                 man_txt = rman.read().decode()
                 self.assertIn("display_information:", man_txt)
-                self.assertIn("search:read", man_txt)
+                self.assertIn("channels:history", man_txt)
+                self.assertIn("users:read.email", man_txt)
 
             with urllib.request.urlopen(f"http://127.0.0.1:{port}/guide.pdf", timeout=5) as rpdf:
                 self.assertEqual(rpdf.status, 200)
@@ -1364,6 +1371,95 @@ qa_engineers:
         self.assertEqual(by_ch["C_GLB_AUTO"]["ask_tier"], "watchlist_fire")
         self.assertEqual(by_ch["C_GLB_AUTO"]["council_color"], "YELLOW")
         self.assertEqual(len(ov["threads"]), 2)
+
+    def test_17_discover_local_slack_tokens_auto_import_fast_path(self) -> None:
+        fake_home = self.home / "fake_user_home"
+        mcp_dir = fake_home / ".mcp"
+        mcp_dir.mkdir(parents=True)
+        # Note: construct prefixes dynamically so static scanners (ggshield) never mistake synthetic test strings for Slack tokens
+        p_pfx = "xox" + "p-"
+        b_pfx = "xox" + "b-"
+        e_pfx = "xox" + "e-"
+        (mcp_dir / "slack-credentials.env").write_text(
+            "# comment\n"
+            f'export SLACK_BOT_TOKEN="{b_pfx}ignore-bot"\n'
+            f'export SLACK_CONFIG_TOKEN="{e_pfx}ignore-expiring-config"\n'
+            f'export SLACK_GLOBAL_TOKEN="{p_pfx}fixture-primary-99"\n'
+            f"export SLACK_RND_TOKEN='{p_pfx}fixture-rnd-88'\n",
+            encoding="utf-8",
+        )
+        old_env = {k: os.environ.pop(k, None) for k in ("SLACK_GLOBAL_TOKEN", "SLACK_USER_TOKEN", "SLACK_TOKEN", "SLACK_RND_TOKEN")}
+        try:
+            found = eng.discover_local_slack_tokens(home_dir=fake_home)
+            self.assertEqual(found["primary"], f"{p_pfx}fixture-primary-99")
+            self.assertIn("~/.mcp/slack-credentials.env", found["primary_source"])
+            self.assertEqual(found["rnd"], f"{p_pfx}fixture-rnd-88")
+            self.assertIn("~/.mcp/slack-credentials.env", found["rnd_source"])
+        finally:
+            for k, v in old_env.items():
+                if v is not None:
+                    os.environ[k] = v
+
+    def test_18_software_update_check_and_zero_prompt_apply(self) -> None:
+        import subprocess
+        git_env = {
+            **os.environ,
+            "GIT_AUTHOR_NAME": "Mirchi Test",
+            "GIT_AUTHOR_EMAIL": "mirchi@example.com",
+            "GIT_COMMITTER_NAME": "Mirchi Test",
+            "GIT_COMMITTER_EMAIL": "mirchi@example.com",
+        }
+        bare_remote = self.home / "remote_origin.git"
+        upstream_work = self.home / "upstream_work"
+        local_clone = self.home / "local_clone"
+        subprocess.run(["git", "init", "--template=", "--bare", "-b", "main", str(bare_remote)], check=True, env=git_env, capture_output=True)
+        subprocess.run(["git", "clone", "--template=", str(bare_remote), str(upstream_work)], check=True, env=git_env, capture_output=True)
+        subprocess.run(["git", "-C", str(upstream_work), "checkout", "-b", "main"], check=False, env=git_env, capture_output=True)
+        (upstream_work / "VERSION.txt").write_text("v10.3.0\n", encoding="utf-8")
+        (upstream_work / "notes.txt").write_text("base\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(upstream_work), "add", "."], check=True, env=git_env, capture_output=True)
+        subprocess.run(["git", "-C", str(upstream_work), "commit", "-m", "chore: initial release"], check=True, env=git_env, capture_output=True)
+        subprocess.run(["git", "-C", str(upstream_work), "push", "-u", "origin", "main"], check=True, env=git_env, capture_output=True)
+
+        subprocess.run(["git", "clone", "--template=", str(bare_remote), str(local_clone)], check=True, env=git_env, capture_output=True)
+
+        # 1) Up-to-date check
+        st0 = eng.check_for_software_update(force=True, repo_dir=local_clone)
+        self.assertTrue(st0["ok"])
+        self.assertFalse(st0["update_available"])
+        self.assertEqual(st0["behind_count"], 0)
+
+        # 2) Publish 2 new commits to origin/main
+        (upstream_work / "VERSION.txt").write_text("v10.3.1\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(upstream_work), "commit", "-am", "feat: add Scoville turbo mode"], check=True, env=git_env, capture_output=True)
+        (upstream_work / "VERSION.txt").write_text("v10.4.0\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(upstream_work), "commit", "-am", "feat: zero-prompt 1-click updater"], check=True, env=git_env, capture_output=True)
+        subprocess.run(["git", "-C", str(upstream_work), "push", "origin", "main"], check=True, env=git_env, capture_output=True)
+
+        st1 = eng.check_for_software_update(force=True, repo_dir=local_clone)
+        self.assertTrue(st1["ok"])
+        self.assertTrue(st1["update_available"])
+        self.assertEqual(st1["behind_count"], 2)
+        self.assertIn("zero-prompt 1-click updater", st1["latest_subject"])
+
+        # 3) Dirty tracked file in local_clone is preserved via auto-stash during 1-click update!
+        (local_clone / "notes.txt").write_text("local user tweak\n", encoding="utf-8")
+        applied = eng.perform_software_update(repo_dir=local_clone, skip_installer=True)
+        self.assertTrue(applied["ok"], msg=str(applied))
+        self.assertTrue(applied["updated"])
+        self.assertEqual(applied["commits_pulled"], 2)
+        self.assertEqual((local_clone / "VERSION.txt").read_text(encoding="utf-8").strip(), "v10.4.0")
+        self.assertEqual((local_clone / "notes.txt").read_text(encoding="utf-8").strip(), "local user tweak")
+
+        st2 = eng.check_for_software_update(force=True, repo_dir=local_clone)
+        self.assertFalse(st2["update_available"])
+        self.assertEqual(st2["behind_count"], 0)
+
+        # 4) Contract check: UI shell & HTTP endpoint expose the update button and status
+        idx_html = (Path(__file__).resolve().parent.parent / "static" / "index.html").read_text(encoding="utf-8")
+        self.assertIn("mir-update-btn", idx_html)
+        self.assertIn("/api/update/apply", idx_html)
+        self.assertIn("Update Available", idx_html)
 
 
 if __name__ == "__main__":

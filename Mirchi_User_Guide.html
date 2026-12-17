@@ -325,7 +325,24 @@
       margin-top: 12px;
       align-items: start;
     }
-    @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+    .install-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.24fr) minmax(0, 1fr);
+      gap: 16px;
+      margin-top: 12px;
+      align-items: stretch;
+    }
+    .install-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .install-col > .info-card:last-child {
+      flex: 1;
+    }
+    @media (max-width: 860px) {
+      .two-col, .install-grid { grid-template-columns: 1fr; }
+    }
 
     .three-col {
       display: grid;
@@ -432,14 +449,14 @@
       background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 9px;
-      padding: 9px 68px 9px 12px;
+      padding: 9px 64px 9px 12px;
       font-family: var(--font-mono);
-      font-size: 11.2px;
+      font-size: 11px;
       color: #0f172a;
-      line-height: 1.5;
+      line-height: 1.48;
       margin-top: 6px;
-      white-space: pre-wrap;
-      word-break: break-word;
+      white-space: pre;
+      overflow-x: auto;
     }
     .copy-btn {
       position: absolute;
@@ -525,10 +542,25 @@
       background: #ffffff;
     }
 
+    .web-only-video {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ffffff;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    }
+    .web-only-video video {
+      display: block;
+      width: 100%;
+      max-height: 410px;
+      background: #f4f4ef;
+    }
+
     @media print {
       @page { size: letter portrait; margin: 0.28in; }
       html, body { background: #ffffff !important; font-size: 11px; line-height: 1.38; }
-      .guide-topbar, .copy-btn, .lb-backdrop { display: none !important; }
+      .guide-topbar, .copy-btn, .lb-backdrop, .web-only-video { display: none !important; }
       .pamphlet-wrap { margin: 0 !important; padding: 0 !important; gap: 0 !important; max-width: 100% !important; }
       .page-sheet {
         box-shadow: none !important;
@@ -556,7 +588,7 @@
       h1.title { font-size: 21.5px !important; margin-bottom: 4px !important; }
       h2.sec-title { font-size: 19px !important; margin-bottom: 4px !important; }
       .lead { font-size: 11.6px !important; margin-bottom: 8px !important; }
-      .value-strip, .spectrum-grid, .three-col, .two-col, .workflow-pipe, .qa-grid { margin-top: 6px !important; margin-bottom: 6px !important; gap: 7px !important; }
+      .value-strip, .spectrum-grid, .three-col, .two-col, .install-grid, .workflow-pipe, .qa-grid { margin-top: 6px !important; margin-bottom: 6px !important; gap: 7px !important; }
       .val-box, .spec-card, .info-card, .pipe-step, .qa-card { padding: 7px 10px !important; }
       .delta-table th, .delta-table td { padding: 5px 8px !important; font-size: 10.3px !important; }
       .code-block { padding: 5px 10px !important; font-size: 9.8px !important; line-height: 1.32 !important; }
@@ -766,7 +798,7 @@
     <!-- ==================== PAGE 3: ORG AUTO-DISCOVERY, HIGH-VOLUME FILTERS & CALL GUARD ==================== -->
     <section class="page-sheet">
       <div class="page-kicker">
-        <span>Configuration &amp; Signal Tuning (`⚙ Setup`)</span>
+        <span>Configuration &amp; Signal Tuning (⚙ Setup)</span>
         <span>Page 3 of 5 · Org Auto-Discovery, Multi-Workspace Watchlists &amp; Call Guard</span>
       </div>
       <h2 class="sec-title">Auto-Discover Your Org Graph, Tune Signal Gates &amp; Protect Focus Blocks</h2>
@@ -814,92 +846,97 @@
     <!-- ==================== PAGE 4: 60-SECOND INSTALL, COPYABLE MANIFEST & GMAIL SETUP ==================== -->
     <section class="page-sheet">
       <div class="page-kicker">
-        <span>60-Second Installation &amp; Copyable Slack App Manifest</span>
-        <span>Page 4 of 5 · Setup Runbook, Copy-Paste YAML &amp; Optional Gmail Scan</span>
+        <span>60-Second Installation, Zero-Wait Token Import &amp; Copyable Slack Manifest</span>
+        <span>Page 4 of 5 · Setup Runbook, 6-Step Visual Walkthrough &amp; Optional Gmail Scan</span>
       </div>
-      <h2 class="sec-title">Install in 60 Seconds — Copyable Slack YAML + Optional Gmail Integration</h2>
+      <h2 class="sec-title">Install in 60 Seconds — 1-Click Local Token Import or Copyable Slack YAML</h2>
       <p class="lead">
-        Each user runs an isolated local instance on their Mac (`swiftc` + `python3` stdlib — zero `pip` packages, zero root daemons, zero external webhooks). Copy the manifest text directly from the right column and paste it at <code>api.slack.com/apps</code>.
+        Each user runs an isolated local instance on macOS (<code>swiftc</code> + <code>python3</code> stdlib — zero <code>pip</code> packages, zero root daemons, zero external webhooks). Already set up Slack for Claude Code? Auto-import your existing <code>xoxp-</code> token in 1 click with zero wait.
       </p>
 
-      <div class="two-col">
-        <div style="display:flex;flex-direction:column;gap:8px;">
+      <div class="install-grid">
+        <div class="install-col">
           <div class="info-card" style="border-left:3.5px solid var(--crimson);background:#ffffff;">
             <h4>Step 1 — Clone &amp; Launch Menu-Bar App (15s)</h4>
-            <p>Compiles signed <code>MirchiBar.app</code>, pins the notch-safe <b>Red Chili (🌶️)</b> in your top-right menu bar, and starts local <code>127.0.0.1:19477</code>:</p>
+            <p>Compiles signed <code>MirchiBar.app</code>, auto-imports any existing local <code>SLACK_USER_TOKEN</code> into Keychain, and starts <code>127.0.0.1:19477</code>:</p>
             <div class="code-block"><button type="button" class="copy-btn" data-copy="git clone https://github.com/rithviksj/mirchi.git && cd mirchi && ./install-mirchi-bar.sh --apply">Copy</button>git clone https://github.com/rithviksj/mirchi.git &amp;&amp; cd mirchi &amp;&amp; ./install-mirchi-bar.sh --apply</div>
           </div>
 
-          <div class="info-card" style="border-left:3.5px solid var(--slack);background:#ffffff;">
-            <h4>Step 2 — Paste Copyable Manifest at <code>api.slack.com/apps</code> (30s)</h4>
-            <ol>
-              <li>Open <b><code>https://api.slack.com/apps</code></b> &rarr; <b>Create New App</b> &rarr; <b>From an app manifest</b>.</li>
-              <li>Select your workspace &rarr; switch to the <b>YAML</b> tab &rarr; click <b><code>📋 Copy YAML</code></b> on the right (or run <code>pbcopy &lt; slack-app-manifest.yaml</code>) and paste.</li>
-              <li>Click <b>Create</b> &rarr; <b>Install to Workspace</b> &rarr; copy your <b>User OAuth Token (<code>xoxp-...</code>)</b>.</li>
-            </ol>
+          <div class="info-card" style="border-left:3.5px solid var(--green);background:#ffffff;">
+            <h4>Step 2A (0s Zero-Wait Fast Path) — Reuse Existing Claude / Slack Token</h4>
+            <p>Already configured Slack MCP for Claude Code? Click <b><code>⚡ 1-Click Auto-Import Token</code></b> inside <code>🌶️ &rarr; ⚙ Setup</code> (reads <code>~/.mcp/slack-credentials.env</code> or <code>~/.claude.json</code>), OR open your existing app at <a href="https://api.slack.com/apps" target="_blank" rel="noopener" style="color:var(--green);font-weight:700;">api.slack.com/apps</a> &rarr; <b>OAuth &amp; Permissions</b> &rarr; copy <code>xoxp-...</code>!</p>
           </div>
 
-          <div class="info-card" style="border-left:3.5px solid var(--green);background:#ffffff;">
-            <h4>Step 3 — Save Token to Keychain &amp; Scan (15s)</h4>
+          <div class="info-card" style="border-left:3.5px solid var(--slack);background:#ffffff;">
+            <h4>Step 2B (New App) — Paste Manifest at <code>api.slack.com/apps?new_app=1</code></h4>
             <ol>
-              <li>Click <b><code>🌶️</code></b> in the menu bar &rarr; click <b><code>⚙</code></b> &rarr; paste <code>xoxp-...</code> into Field 1a (stored in macOS Login Keychain <code>app.mirchi.slack-token</code>; optional 2nd RND token in 1b).</li>
-              <li>Click <b><code>⚡ Scan Org</code></b> / <b><code>👥 Scan Team</code></b> (optional) &rarr; <b>Save to Keychain &amp; Scan</b>. (Or click <b>Use ☀ Smriti Only</b> with zero tokens.)</li>
+              <li>Click <b>Create New App</b> &rarr; <b>Paste a manifest</b> &rarr; <b>Continue</b> &rarr; switch to <b>YAML</b> tab &amp; paste (11 user scopes, 0 events).</li>
+              <li>Select <b>Global</b> (primary) or <b>RND</b> &rarr; <b>Next</b> &rarr; <b>Create</b> &rarr; <b>OAuth &amp; Permissions</b> &rarr; <b>Request to Workspace Install</b>.</li>
+              <li>Once Slackbot confirms approval, click <b>Install</b> &rarr; copy <b>User OAuth Token (<code>xoxp-...</code>)</b> into <code>🌶️ &rarr; ⚙ Setup</code>. <i>(Never use <code>xoxe-</code> App Configuration Tokens.)</i></li>
             </ol>
           </div>
 
           <div class="info-card" style="border-left:3.5px solid var(--email);background:#ffffff;">
-            <h4>✉️ Step 4 (Optional) — Enable Local Gmail Scan (<code>To:</code> vs. <code>Cc:</code>)</h4>
-            <ul>
-              <li><b>Auto-Detect (Existing Claude / IDEX Gmail MCP):</b> If <code>~/.gmail-mcp/gcp-oauth.keys.json</code> + <code>credentials.json</code> exist on your Mac, Mirchi enables <code>gmail_connected: true</code> automatically with zero setup.</li>
-              <li><b>Fresh Mac (2-min one-time):</b> Enable <b>Gmail API</b> in Google Cloud Console &rarr; create a <b>Desktop OAuth Client</b> &rarr; save JSON to <code>~/.gmail-mcp/gcp-oauth.keys.json</code> &rarr; run <code>npx -y @gongrzhe/server-gmail-autoauth-mcp auth</code> once.</li>
-              <li><b>Inbox Rules:</b> Personal <code>To:</code> asks &amp; active multi-reply threads &rarr; <b><code>RED</code></b> · teammate replied &rarr; <b><code>GRN</code></b> · outbound promises &rarr; <b><code>YEL ⏰</code></b> · mass <code>To:</code> (&ge;6) / <code>Cc:</code> / Workday / ServiceNow &rarr; <b><code>BLU</code></b>.</li>
-            </ul>
+            <h4>✉️ Step 3 (Optional) — Local Gmail Scan &amp; Clean Uninstall</h4>
+            <p>Existing <code>~/.gmail-mcp/</code> OAuth is auto-detected (<code>gmail_connected: true</code>); on a new Mac save a Google Cloud Desktop OAuth JSON to <code>~/.gmail-mcp/gcp-oauth.keys.json</code> &amp; run <code>npx -y @gongrzhe/server-gmail-autoauth-mcp auth</code>. Audit or remove anytime: <code>./install-mirchi-bar.sh --verify</code> | <code>--uninstall --purge</code>.</p>
           </div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="install-col">
           <div class="info-card" style="background:#ffffff;border-left:3.5px solid var(--slack);">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;">
-              <h4 style="margin:0;">📋 Copyable <code>slack-app-manifest.yaml</code> (YAML Tab)</h4>
+              <h4 style="margin:0;">📋 Copyable <code>slack-app-manifest.yaml</code> (11-Scope Allowlist)</h4>
               <a href="slack-app-manifest.yaml" download style="font-size:10.5px;font-weight:700;color:var(--slack);text-decoration:none;">⬇ Download .yaml</a>
             </div>
-            <p style="margin-top:2px;font-size:11px;">Selectable text in PDF &amp; browser (or 1-click <b>Copy YAML</b> / <code>pbcopy &lt; slack-app-manifest.yaml</code>):</p>
-            <div class="manifest-pre"><button type="button" class="copy-btn" data-copy="display_information:&#10;  name: Mirchi Personal Radar&#10;  description: Local macOS Menu-Bar Slack &amp; Email Attention + 2-Seat Council Radar (127.0.0.1 + Keychain)&#10;  background_color: &quot;#9f2f37&quot;&#10;oauth_config:&#10;  scopes:&#10;    user:&#10;      - channels:read&#10;      - channels:history&#10;      - groups:read&#10;      - groups:history&#10;      - im:read&#10;      - im:history&#10;      - mpim:read&#10;      - mpim:history&#10;      - search:read&#10;      - users:read&#10;      - users:read.email&#10;      - chat:write&#10;settings:&#10;  org_deploy_enabled: false&#10;  socket_mode_enabled: false&#10;  token_rotation_enabled: false">📋 Copy YAML</button>display_information:
+            <p style="margin-top:2px;font-size:10.8px;">Selectable text in PDF &amp; browser (or 1-click <b>Copy YAML</b> / <code>pbcopy &lt; slack-app-manifest.yaml</code>):</p>
+            <div class="manifest-pre"><button type="button" class="copy-btn" data-copy="display_information:&#10;  name: Mirchi Personal Radar&#10;  description: Local macOS Menu-Bar Slack &amp; Email Radar&#10;  background_color: &quot;#9f2f37&quot;&#10;oauth_config:&#10;  scopes:&#10;    user:&#10;      - channels:history&#10;      - channels:read&#10;      - chat:write&#10;      - groups:history&#10;      - groups:read&#10;      - im:history&#10;      - im:write&#10;      - mpim:history&#10;      - mpim:write&#10;      - users:read&#10;      - users:read.email&#10;  pkce_enabled: false&#10;settings:&#10;  org_deploy_enabled: false&#10;  socket_mode_enabled: false&#10;  token_rotation_enabled: false">📋 Copy YAML</button>display_information:
   name: Mirchi Personal Radar
-  description: Local macOS Menu-Bar Slack &amp; Email Attention + 2-Seat Council Radar (127.0.0.1 + Keychain)
+  description: Local macOS Menu-Bar Slack &amp; Email Radar
   background_color: "#9f2f37"
 oauth_config:
   scopes:
     user:
-      - channels:read
       - channels:history
-      - groups:read
+      - channels:read
+      - chat:write
       - groups:history
-      - im:read
+      - groups:read
       - im:history
-      - mpim:read
+      - im:write
       - mpim:history
-      - search:read
+      - mpim:write
       - users:read
       - users:read.email
-      - chat:write
+  pkce_enabled: false
 settings:
   org_deploy_enabled: false
   socket_mode_enabled: false
   token_rotation_enabled: false</div>
           </div>
 
-          <div class="info-card" style="background:#ffffff;border-left:3.5px solid #475569;">
-            <h4>🧹 Clean Uninstall &amp; 5-Point Verification Audit</h4>
-            <div class="code-block"><button type="button" class="copy-btn" data-copy="./install-mirchi-bar.sh --verify">Copy</button># Verify status  |  --uninstall (keep Keychain)  |  --uninstall --purge (full wipe)
-./install-mirchi-bar.sh --verify
-./install-mirchi-bar.sh --uninstall --purge</div>
+          <div class="shot-frame" data-zoom="screenshots/slack-setup-6step-strip.png">
+            <img src="screenshots/slack-setup-6step-strip.png" alt="6-Step Trimmed Slack App Setup Visual Strip" />
+            <div class="shot-cap">
+              <span><b>6-Step New-App Visual Strip:</b> Trimmed <code>api.slack.com/apps?new_app=1</code> flow (click to zoom).</span>
+              <span style="color:var(--muted);font-family:var(--font-mono);">6 steps</span>
+            </div>
           </div>
         </div>
       </div>
 
+      <div class="web-only-video">
+        <div style="padding:8px 14px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;">
+          <span>🎬 <b>Step-by-Step Slack Manifest Walkthrough Video (19s):</b> Auto-plays each trimmed screen from <code>Create New App</code> &rarr; <code>YAML</code> &rarr; <code>Request Install</code>.</span>
+          <a href="/static/slack-setup-walkthrough.mp4" download style="font-size:11px;font-weight:700;color:var(--crimson);text-decoration:none;">⬇ Download MP4</a>
+        </div>
+        <video controls autoplay muted loop playsinline preload="metadata" poster="screenshots/slack-setup-6step-strip.png">
+          <source src="/static/slack-setup-walkthrough.mp4" type="video/mp4" />
+          <source src="static/slack-setup-walkthrough.mp4" type="video/mp4" />
+        </video>
+      </div>
+
       <div class="sheet-footer">
-        <span>🌶️ Mirchi v10 · 60-Second Setup &amp; Copyable Slack Manifest</span>
+        <span>🌶️ Mirchi v10 · Zero-Wait Token Import, Copyable Manifest &amp; Visual Walkthrough</span>
         <span>Page 4 of 5</span>
       </div>
     </section>

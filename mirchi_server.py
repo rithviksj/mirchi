@@ -32,10 +32,52 @@ DEFAULT_PORT = int(os.environ.get("MIRCHI_PORT") or 19477)
 ALLOWED_HOSTS = {f"127.0.0.1:{DEFAULT_PORT}", f"localhost:{DEFAULT_PORT}", "127.0.0.1", "localhost"}
 
 
+def _start_source_mtime_hot_reloader() -> None:
+    watched = [
+        Path(__file__).resolve(),
+        Path(__file__).resolve().parent / "mirchi_engine.py",
+    ]
+    initial_mtimes: dict[Path, float] = {}
+    for wp in watched:
+        try:
+            initial_mtimes[wp] = wp.stat().st_mtime
+        except OSError:
+            initial_mtimes[wp] = 0.0
+
+    def _watch_loop() -> None:
+        while True:
+            time.sleep(3.0)
+            for wp, orig_mt in initial_mtimes.items():
+                try:
+                    cur_mt = wp.stat().st_mtime
+                except OSError:
+                    continue
+                if orig_mt > 0 and abs(cur_mt - orig_mt) > 0.01:
+                    if not eng._scan_state.get("running"):
+                        os._exit(0)
+
+    threading.Thread(target=_watch_loop, name="mirchi-hot-reload", daemon=True).start()
+
+
 def _start_lid_aware_6h_scheduler() -> None:
     def _loop() -> None:
         time.sleep(5)
         while True:
+            try:
+                cfg_u = eng.load_user_config()
+                upd_snap = eng.check_for_software_update(force=False)
+                if upd_snap.get("update_available") and cfg_u.get("auto_install_updates") and not eng._scan_state.get("running"):
+                    res_au = eng.perform_software_update()
+                    if res_au.get("ok") and res_au.get("updated"):
+                        try:
+                            relaunch_f = eng.config_path().parent / "relaunch-bar.stamp"
+                            relaunch_f.write_text(str(int(time.time())), encoding="utf-8")
+                        except OSError:
+                            pass
+                        threading.Timer(0.5, lambda: os._exit(0)).start()
+                        return
+            except Exception:
+                pass
             try:
                 if eng.keychain_get(eng.KEYCHAIN_SERVICE_SLACK):
                     cfg = eng.load_user_config()
@@ -123,7 +165,13 @@ class MirchiRequestHandler(BaseHTTPRequestHandler):
                 "running": ov["scan_state"].get("running", False),
                 "scan_state": ov["scan_state"],
                 "owner": ov["owner"],
+                "update": eng.get_cached_update_status(),
             })
+            return
+
+        if path == "/api/update/status":
+            force_chk = ((qs.get("force") or ["0"])[0]).lower() in ("1", "true", "yes")
+            self._send_json(eng.check_for_software_update(force=force_chk))
             return
 
         if path == "/api/smriti/state":
@@ -146,12 +194,18 @@ class MirchiRequestHandler(BaseHTTPRequestHandler):
             cfg = eng.load_user_config()
             gm_creds = Path.home() / ".gmail-mcp" / "credentials.json"
             gm_keys = Path.home() / ".gmail-mcp" / "gcp-oauth.keys.json"
+            local_toks = eng.discover_local_slack_tokens()
             self._send_json({
                 "onboarded": bool(eng.keychain_get(eng.KEYCHAIN_SERVICE_SLACK)),
                 "rnd_connected": bool(eng.keychain_get(eng.KEYCHAIN_SERVICE_SLACK_RND)),
                 "gmail_connected": bool(gm_creds.exists() and gm_keys.exists()),
+                "local_token_available": bool(local_toks["primary"]),
+                "local_token_source": local_toks["primary_source"],
+                "local_rnd_token_available": bool(local_toks["rnd"]),
+                "local_rnd_token_source": local_toks["rnd_source"],
                 "repo_dir": str(Path(__file__).resolve().parent),
                 "port": int(os.environ.get("MIRCHI_PORT", "19477")),
+                "update": eng.get_cached_update_status(),
                 "config": cfg,
             })
             return
@@ -279,6 +333,8 @@ class MirchiRequestHandler(BaseHTTPRequestHandler):
                     updates_s["weekdays_only"] = bool(body["weekdays_only"])
                 if "defer_on_zoom_or_mic" in body:
                     updates_s["defer_on_zoom_or_mic"] = bool(body["defer_on_zoom_or_mic"])
+                if "auto_install_updates" in body:
+                    updates_s["auto_install_updates"] = bool(body["auto_install_updates"])
                 if "scan_interval_hours" in body:
                     updates_s["scan_interval_hours"] = max(1, min(24, int(body["scan_interval_hours"])))
                 if "jira_base_url" in body:
@@ -414,11 +470,58 @@ class MirchiRequestHandler(BaseHTTPRequestHandler):
                 updates["weekdays_only"] = bool(body["weekdays_only"])
             if "defer_on_zoom_or_mic" in body:
                 updates["defer_on_zoom_or_mic"] = bool(body["defer_on_zoom_or_mic"])
+            if "auto_install_updates" in body:
+                updates["auto_install_updates"] = bool(body["auto_install_updates"])
 
             cfg = eng.save_user_config(updates)
             # Kick off initial background sweep immediately
             threading.Thread(target=eng.run_sweep, kwargs={"force_full": True, "trigger_source": "onboarding"}, daemon=True).start()
             self._send_json({"ok": True, "config": cfg})
+            return
+
+        if path == "/api/onboarding/auto-import":
+            local_toks = eng.discover_local_slack_tokens()
+            prim_tok = local_toks["primary"]
+            rnd_tok = local_toks["rnd"]
+            if not prim_tok and not rnd_tok:
+                self._send_json({
+                    "ok": False,
+                    "error": "No existing xoxp- user token found in ~/.mcp/slack-credentials.env, ~/.credentials/dlp-platform.env, ~/.claude.json, or shell env.",
+                }, status=404)
+                return
+            updates_imp: dict[str, Any] = {}
+            imported_sources: list[str] = []
+            if prim_tok:
+                ident_p = eng.verify_slack_token(prim_tok)
+                if not ident_p.get("ok"):
+                    self._send_json({"ok": False, "error": f"Slack rejected discovered token ({local_toks['primary_source']}): {ident_p.get('error')}"}, status=400)
+                    return
+                if not eng.keychain_set(eng.KEYCHAIN_SERVICE_SLACK, prim_tok):
+                    self._send_json({"ok": False, "error": "Failed to write primary token to macOS Keychain"}, status=500)
+                    return
+                updates_imp.update({
+                    "owner_slack_uid": ident_p["user_id"],
+                    "owner_name": ident_p["real_name"],
+                    "owner_handle": ident_p["username"],
+                    "owner_email": ident_p.get("email") or "",
+                    "workspace_url": ident_p["workspace_url"],
+                })
+                imported_sources.append(local_toks["primary_source"])
+            if rnd_tok:
+                ident_r = eng.verify_slack_token(rnd_tok)
+                if ident_r.get("ok") and eng.keychain_set(eng.KEYCHAIN_SERVICE_SLACK_RND, rnd_tok):
+                    if ident_r.get("workspace_url"):
+                        updates_imp["rnd_workspace_url"] = ident_r["workspace_url"]
+                    imported_sources.append(local_toks["rnd_source"])
+            cfg_imp = eng.save_user_config(updates_imp) if updates_imp else eng.load_user_config()
+            threading.Thread(target=eng.run_sweep, kwargs={"force_full": True, "trigger_source": "auto_import"}, daemon=True).start()
+            self._send_json({
+                "ok": True,
+                "imported_sources": imported_sources,
+                "owner_handle": cfg_imp.get("owner_handle", ""),
+                "rnd_imported": bool(rnd_tok and eng.keychain_get(eng.KEYCHAIN_SERVICE_SLACK_RND)),
+                "config": cfg_imp,
+            })
             return
 
         if path == "/api/onboarding/disconnect":
@@ -646,6 +749,30 @@ class MirchiRequestHandler(BaseHTTPRequestHandler):
             })
             return
 
+        if path == "/api/update/apply":
+            res_upd = eng.perform_software_update()
+            status_code = 200 if res_upd.get("ok") else 400
+            self._send_json(res_upd, status=status_code)
+            if res_upd.get("ok") and res_upd.get("updated"):
+                try:
+                    relaunch_f = eng._ensure_home() / "relaunch-bar.stamp"
+                    relaunch_f.write_text(str(int(time.time())), encoding="utf-8")
+                except OSError:
+                    pass
+                threading.Timer(0.45, lambda: os._exit(0)).start()
+            return
+
+        if path == "/api/admin/reload":
+            stamp = str(int(time.time()))
+            try:
+                relaunch_f = eng._ensure_home() / "relaunch-bar.stamp"
+                relaunch_f.write_text(stamp, encoding="utf-8")
+            except OSError:
+                pass
+            self._send_json({"ok": True, "reloading": True, "stamp": stamp})
+            threading.Timer(0.25, lambda: os._exit(0)).start()
+            return
+
         self._send_json({"error": "Unknown endpoint"}, status=404)
 
 
@@ -661,6 +788,7 @@ def main() -> None:
         print(json.dumps(res, indent=2))
         return
 
+    _start_source_mtime_hot_reloader()
     _start_lid_aware_6h_scheduler()
     srv = ThreadingHTTPServer(("127.0.0.1", args.port), MirchiRequestHandler)
     print(f"[mirchi] Local Zero-Trust Server listening on http://127.0.0.1:{args.port} (Keychain-backed)")

@@ -1,25 +1,25 @@
-# slack-app-manifest.yaml — Paste at https://api.slack.com/apps -> "Create New App" -> "From an app manifest"
-# Gives ONLY your personal user token (`xoxp-...`) read access to your conversations + ability to post your 1-click +1 ACKs.
-# Zero webhooks, zero external URLs, zero third-party servers.
+# slack-app-manifest.yaml — Paste at https://api.slack.com/apps?new_app=1 -> "Create New App" -> "Paste a manifest" (YAML tab)
+# Matches the standard 11-scope corporate allowlist (read access to your conversations + 1-click +1 ACK replies).
+# Zero webhooks, zero bot events, zero external URLs, zero third-party servers.
 display_information:
   name: Mirchi Personal Radar
-  description: Local macOS Menu-Bar Slack & Email Attention + 2-Seat Council Radar (127.0.0.1 + Keychain)
+  description: Local macOS Menu-Bar Slack & Email Radar
   background_color: "#9f2f37"
 oauth_config:
   scopes:
     user:
-      - channels:read
       - channels:history
-      - groups:read
+      - channels:read
+      - chat:write
       - groups:history
-      - im:read
+      - groups:read
       - im:history
-      - mpim:read
+      - im:write
       - mpim:history
-      - search:read
+      - mpim:write
       - users:read
       - users:read.email
-      - chat:write
+  pkce_enabled: false
 settings:
   org_deploy_enabled: false
   socket_mode_enabled: false
